@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StepUp 8→30 — Desktop Progressive Study Timer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-en: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-ar: 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      font-family: var(--font-en);
+      background: radial-gradient(circle at 12% 10%, #172554 0%, #0b1120 42%, #050811 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      margin: 0;
+    }
+    html[dir="rtl"] body {
+      font-family: var(--font-ar);
+    }
+    .ring-transition {
+      transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div class="min-h-screen flex flex-col max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 gap-5">
+
+    <!-- Desktop Window Header Bar -->
+    <header class="rounded-2xl bg-slate-900/90 backdrop-blur-xl border border-slate-800/90 px-5 py-3.5 shadow-xl flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5"></path>
+            <path d="M9 2h6"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="appTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">StepUp 8→30</h1>
+            <span id="desktopBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">Desktop</span>
+          </div>
+          <p id="appSubtitle" class="text-xs text-slate-400 truncate">Progressive Study Ladder Workstation</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="speedBtn" type="button" title="Toggle 60x demo speed"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-800/80 text-slate-300 hover:text-white hover:border-slate-600 transition">
+          1x
+        </button>
+        <button id="soundBtn" type="button" aria-label="Toggle sound"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-800/80 text-emerald-400 hover:bg-slate-800 flex items-center gap-1.5 transition">
+          <svg id="soundIconOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" class="w-4 h-4 hidden text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="soundLabel" class="hidden sm:inline">Sound On</span>
+        </button>
+        <button id="settingsToggleBtn" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-800/80 text-slate-200 hover:bg-slate-800 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span id="settingsBtnLabel">Settings</span>
+        </button>
+        <button id="langBtn" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-800/80 text-slate-200 hover:bg-slate-800 transition">
+          عربي
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-4 py-2.5 text-emerald-200 text-xs font-semibold text-center"></div>
+
+    <!-- Main 2-Column Desktop Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+
+      <!-- LEFT COLUMN (5 cols): Active Focus Timer & Session Topic -->
+      <section class="lg:col-span-5 rounded-3xl bg-slate-900/90 backdrop-blur-xl border border-slate-800/90 p-6 shadow-2xl flex flex-col justify-between gap-5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="phaseBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            <span id="phaseDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="phaseLabel">Focus Session</span>
+          </span>
+          <span id="sessionCounter" class="text-xs font-bold text-slate-300 tabular-nums">
+            Session 1 / 23
+          </span>
+        </div>
+
+        <!-- Circular Countdown -->
+        <div class="relative flex items-center justify-center py-2">
+          <svg class="w-64 h-64 sm:w-72 sm:h-72 -rotate-90" viewBox="0 0 260 260" aria-hidden="true">
+            <circle cx="130" cy="130" r="112" fill="none" stroke="rgba(30, 41, 59, 0.9)" stroke-width="13" />
+            <circle id="progressRing" cx="130" cy="130" r="112" fill="none"
+              stroke="#10b981" stroke-width="13" stroke-linecap="round"
+              stroke-dasharray="703.72" stroke-dashoffset="0"
+              class="ring-transition" />
+          </svg>
+
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+            <span id="currentRungLabel" class="text-xs font-semibold uppercase tracking-widest text-slate-400">
+              8 min rung
+            </span>
+            <div id="timeDisplay" class="text-6xl font-extrabold tracking-tight text-white tabular-nums mt-1">
+              08:00
+            </div>
+            <span id="nextRungHint" class="text-xs font-medium text-slate-400 mt-2">
+              Next: 9 min
+            </span>
+          </div>
+        </div>
+
+        <!-- Current Focus Topic Input -->
+        <div class="space-y-1.5">
+          <label id="topicLabel" for="topicInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Current Focus Topic
+          </label>
+          <input id="topicInput" type="text" placeholder="e.g., USMLE — Cardiology Block 1"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+        </div>
+
+        <!-- Primary Controls -->
+        <div class="flex items-center justify-center gap-3">
+          <button id="resetSessionBtn" type="button" aria-label="Reset current session" title="Reset session (R)"
+            class="w-12 h-12 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+
+          <button id="startPauseBtn" type="button" title="Start / Pause (Space)"
+            class="flex-1 h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-base shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-95">
+            <svg id="playIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <svg id="pauseIcon" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <span id="startPauseText">Start</span>
+          </button>
+
+          <button id="skipBtn" type="button" aria-label="Complete or skip phase" title="Complete / Skip (N)"
+            class="w-12 h-12 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Keyboard Shortcut Legend -->
+        <div id="shortcutsBar" class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+          <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">Space</kbd> <span id="scPlay">Play/Pause</span></span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">R</kbd> <span id="scReset">Reset</span></span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">N</kbd> <span id="scNext">Next</span></span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">M</kbd> <span id="scMute">Mute</span></span>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (7 cols): Daily Stats + Always-Visible 8->30 Ladder Grid -->
+      <section class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- Cumulative Stats Strip -->
+        <div class="rounded-3xl bg-slate-900/90 backdrop-blur-xl border border-slate-800/90 p-5 shadow-xl space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 id="overallProgressLabel" class="text-sm font-bold text-white">Daily Ladder Progress</h2>
+              <p id="etaHint" class="text-xs text-slate-400 mt-0.5">23 sessions • 437 min total</p>
+            </div>
+            <span id="overallPct" class="text-lg font-extrabold text-emerald-400 tabular-nums">0%</span>
+          </div>
+
+          <div class="w-full h-3 rounded-full bg-slate-950 overflow-hidden border border-slate-800">
+            <div id="overallBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3">
+              <div id="lblStudied" class="text-[11px] text-slate-400">Studied</div>
+              <div id="statStudied" class="text-lg font-extrabold text-white tabular-nums mt-0.5">0m</div>
+            </div>
+            <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3">
+              <div id="lblTarget" class="text-[11px] text-slate-400">Full Ladder</div>
+              <div id="statTarget" class="text-lg font-extrabold text-cyan-300 tabular-nums mt-0.5">7h 17m</div>
+            </div>
+            <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3">
+              <div id="lblRemaining" class="text-[11px] text-slate-400">Remaining</div>
+              <div id="statRemaining" class="text-lg font-extrabold text-slate-200 tabular-nums mt-0.5">7h 17m</div>
+            </div>
+            <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3">
+              <div id="lblCompletedCount" class="text-[11px] text-slate-400">Completed</div>
+              <div id="statCompletedCount" class="text-lg font-extrabold text-emerald-400 tabular-nums mt-0.5">0 / 23</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 8->30 Ladder Grid -->
+        <div class="rounded-3xl bg-slate-900/90 backdrop-blur-xl border border-slate-800/90 p-5 shadow-xl flex-1 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 id="ladderHeading" class="text-sm font-bold text-white">Study Ladder (8 → 30 min)</h2>
+              <p id="ladderSubheading" class="text-xs text-slate-400">Click any rung to jump directly to that session</p>
+            </div>
+            <button id="restartLadderBtn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
+              Restart Ladder
+            </button>
+          </div>
+
+          <div id="ladderGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5"></div>
+
+          <div class="mt-auto rounded-2xl bg-slate-950/60 border border-slate-800/90 px-4 py-3 text-xs text-slate-400 leading-relaxed">
+            <span id="formulaTitle" class="font-semibold text-slate-200">Strategy:</span>
+            <span id="formulaDesc">Start at 8 minutes to break procrastination, then add +1 minute each session. Reaching 30 minutes completes 23 sessions (437 min = 7h 17m).</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700/90 p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="settingsHeading" class="text-base font-bold text-white">Ladder Settings</h2>
+          <p id="settingsSubheading" class="text-xs text-slate-400">Customize your progressive study ramp</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" aria-label="Close settings"
+          class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Presets -->
+      <div class="space-y-2">
+        <div id="presetsLabel" class="text-xs font-semibold text-slate-400">Quick Presets</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-preset="usmle"
+            class="preset-btn px-2.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 transition text-center">
+            USMLE 8→30
+            <span class="block text-[10px] text-slate-400 font-normal">7h 17m</span>
+          </button>
+          <button type="button" data-preset="sprint"
+            class="preset-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-200 text-xs font-semibold hover:bg-slate-800 transition text-center">
+            Half Day 8→20
+            <span class="block text-[10px] text-slate-400 font-normal">3h 02m</span>
+          </button>
+          <button type="button" data-preset="gentle"
+            class="preset-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-200 text-xs font-semibold hover:bg-slate-800 transition text-center">
+            Gentle 5→25
+            <span class="block text-[10px] text-slate-400 font-normal">5h 15m</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <label class="block space-y-1">
+          <span id="lblStartMin" class="text-xs font-medium text-slate-300">Start (min)</span>
+          <input id="inputStartMin" type="number" min="1" max="60" value="8"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
+        </label>
+        <label class="block space-y-1">
+          <span id="lblEndMin" class="text-xs font-medium text-slate-300">End (min)</span>
+          <input id="inputEndMin" type="number" min="2" max="120" value="30"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
+        </label>
+        <label class="block space-y-1">
+          <span id="lblStepMin" class="text-xs font-medium text-slate-300">Step (+min)</span>
+          <input id="inputStepMin" type="number" min="1" max="15" value="1"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
+        </label>
+        <label class="block space-y-1">
+          <span id="lblBreakMin" class="text-xs font-medium text-slate-300">Break (min)</span>
+          <input id="inputBreakMin" type="number" min="0" max="30" value="2"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
+        </label>
+      </div>
+
+      <div class="space-y-3 pt-2 border-t border-slate-800">
+        <label class="flex items-center justify-between gap-3 cursor-pointer">
+          <span id="lblAutoBreak" class="text-xs font-medium text-slate-200">Auto-start break after session</span>
+          <input id="inputAutoBreak" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded" />
+        </label>
+        <label class="flex items-center justify-between gap-3 cursor-pointer">
+          <span id="lblAutoNext" class="text-xs font-medium text-slate-200">Auto-start next study session</span>
+          <input id="inputAutoNext" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
+        </label>
+      </div>
+
+      <div id="settingsPreview" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-emerald-300 font-medium text-center">
+        23 sessions • 7h 17m total study time
+      </div>
+
+      <button id="applySettingsBtn" type="button"
+        class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition active:scale-95">
+        Apply & Reset Ladder
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'stepup_desktop_timer_v1';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 112;
+
+      const I18N = {
+        en: {
+          titlePrefix: 'StepUp',
+          desktopBadge: 'Desktop',
+          subtitle: 'Progressive Study Ladder Workstation',
+          langBtn: 'عربي',
+          soundOn: 'Sound On',
+          soundOff: 'Muted',
+          settingsBtn: 'Settings',
+          focusPhase: 'Focus Session',
+          breakPhase: 'Short Break',
+          donePhase: 'Ladder Complete!',
+          sessionOf: (cur, total) => `Session ${cur} / ${total}`,
+          rungLabel: (m) => `${m} min rung`,
+          breakRungLabel: (m) => `${m} min break`,
+          nextRung: (m) => `Next: ${m} min`,
+          finalRung: 'Final session of the ladder!',
+          allDoneHint: 'Great work — full ladder finished',
+          topicLabel: 'Current Focus Topic',
+          topicPlaceholder: 'e.g., USMLE — Cardiology Block 1',
+          start: 'Start',
+          pause: 'Pause',
+          resume: 'Resume',
+          restart: 'Restart',
+          restartLadder: 'Restart Ladder',
+          scPlay: 'Play/Pause',
+          scReset: 'Reset',
+          scNext: 'Next',
+          scMute: 'Mute',
+          dailyProgress: 'Daily Ladder Progress',
+          etaHint: (count, totalMin) => `${count} sessions • ${totalMin} min total`,
+          studied: 'Studied',
+          fullLadder: 'Full Ladder',
+          remaining: 'Remaining',
+          completed: 'Completed',
+          ladderHeading: (s, e) => `Study Ladder (${s} → ${e} min)`,
+          ladderSubheading: 'Click any rung to jump directly to that session',
+          formulaTitle: 'Strategy:',
+          formulaDesc: (s, e, count, totalStr) =>
+            `Start at ${s} minutes to break procrastination, then add +1 minute each session. Reaching ${e} minutes completes ${count} sessions (${totalStr}).`,
+          settingsHeading: 'Ladder Settings',
+          settingsSubheading: 'Customize your progressive study ramp',
+          presetsLabel: 'Quick Presets',
+          startMin: 'Start (min)',
+          endMin: 'End (min)',
+          stepMin: 'Step (+min)',
+          breakMin: 'Break (min)',
+          autoBreak: 'Auto-start break after session',
+          autoNext: 'Auto-start next study session',
+          applySettings: 'Apply & Reset Ladder',
+          sessionDoneToast: (m) => `${m} min session complete!`,
+          breakDoneToast: (m) => `Break over — ready for ${m} min!`,
+          ladderCompleteToast: 'Congratulations! You finished the entire study ladder!',
+          settingsSavedToast: 'Settings applied and ladder updated.',
+          invalidSettingsToast: 'End minutes must be greater than or equal to Start minutes.',
+          jumpedToast: (m) => `Jumped to ${m} min session.`
+        },
+        ar: {
+          titlePrefix: 'مؤقت التدرج',
+          desktopBadge: 'سطح المكتب',
+          subtitle: 'محطة السلم الدراسي التدريجي',
+          langBtn: 'EN',
+          soundOn: 'الصوت مفعل',
+          soundOff: 'صامت',
+          settingsBtn: 'الإعدادات',
+          focusPhase: 'جلسة دراسة',
+          breakPhase: 'استراحة قصيرة',
+          donePhase: 'اكتمل السلم!',
+          sessionOf: (cur, total) => `الجلسة ${cur} من ${total}`,
+          rungLabel: (m) => `جلسة ${m} دقيقة`,
+          breakRungLabel: (m) => `استراحة ${m} دقيقة`,
+          nextRung: (m) => `التالية: ${m} دقيقة`,
+          finalRung: 'الجلسة الأخيرة في السلم!',
+          allDoneHint: 'أحسنت — أنهيت السلم بالكامل',
+          topicLabel: 'موضوع الجلسة الحالية',
+          topicPlaceholder: 'مثال: USMLE — أمراض القلب',
+          start: 'ابدأ',
+          pause: 'إيقاف مؤقت',
+          resume: 'استئناف',
+          restart: 'إعادة',
+          restartLadder: 'إعادة السلم',
+          scPlay: 'تشغيل/إيقاف',
+          scReset: 'إعادة',
+          scNext: 'التالي',
+          scMute: 'كتم',
+          dailyProgress: 'تقدم السلم اليومي',
+          etaHint: (count, totalMin) => `${count} جلسة • إجمالي ${totalMin} دقيقة`,
+          studied: 'تمت دراسته',
+          fullLadder: 'إجمالي السلم',
+          remaining: 'المتبقي',
+          completed: 'المكتمل',
+          ladderHeading: (s, e) => `سلم الجلسات (${s} ← ${e} دقيقة)`,
+          ladderSubheading: 'اضغط على أي جلسة للانتقال إليها مباشرة',
+          formulaTitle: 'الاستراتيجية:',
+          formulaDesc: (s, e, count, totalStr) =>
+            `ابدأ بـ ${s} دقائق لكسر حاجز التسويف ثم أضف دقيقة لكل جلسة. عند الوصول إلى ${e} دقيقة تكون أنهيت ${count} جلسة (${totalStr}).`,
+          settingsHeading: 'إعدادات السلم',
+          settingsSubheading: 'خصص التدرج الزمني حسب جدولك',
+          presetsLabel: 'قوالب سريعة',
+          startMin: 'البداية (دقيقة)',
+          endMin: 'النهاية (دقيقة)',
+          stepMin: 'الزيادة (+دقيقة)',
+          breakMin: 'الاستراحة (دقيقة)',
+          autoBreak: 'بدء الاستراحة تلقائيًا بعد الجلسة',
+          autoNext: 'بدء الجلسة التالية تلقائيًا',
+          applySettings: 'حفظ وإعادة ضبط السلم',
+          sessionDoneToast: (m) => `أنهيت جلسة ${m} دقيقة بنجاح!`,
+          breakDoneToast: (m) => `انتهت الاستراحة — مستعد لجلسة ${m} دقيقة!`,
+          ladderCompleteToast: 'مبارك! أنهيت سلم الدراسة بالكامل!',
+          settingsSavedToast: 'تم تطبيق الإعدادات وتحديث السلم.',
+          invalidSettingsToast: 'يجب أن تكون مدة النهاية أكبر من أو تساوي مدة البداية.',
+          jumpedToast: (m) => `تم الانتقال إلى جلسة ${m} دقيقة.`
+        }
+      };
+
+      function buildLadder(startMin, endMin, stepMin) {
+        const rungs = [];
+        for (let m = startMin; m <= endMin; m += stepMin) {
+          rungs.push(m);
+        }
+        return rungs.length ? rungs : [startMin];
+      }
+
+      let state = {
+        lang: 'en',
+        startMin: 8,
+        endMin: 30,
+        stepMin: 1,
+        breakMin: 2,
+        autoBreak: true,
+        autoNext: false,
+        soundEnabled: true,
+        demoSpeed: false,
+        topic: '',
+        currentIndex: 0,
+        phase: 'study',
+        remainingSec: 8 * 60,
+        totalPhaseSec: 8 * 60,
+        completedIndices: [],
+        running: false
+      };
+
+      let timerInterval = null;
+      let toastTimeout = null;
+      let audioCtx = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object') {
+            state = { ...state, ...saved, running: false };
+            const rungs = getRungs();
+            if (state.currentIndex >= rungs.length) state.currentIndex = 0;
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, running: false }));
+        } catch (_) {}
+      }
+
+      function getRungs() {
+        return buildLadder(state.startMin, state.endMin, state.stepMin);
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mins = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function formatDuration(totalMinutes) {
+        const m = Math.max(0, Math.round(totalMinutes));
+        const hrs = Math.floor(m / 60);
+        const mins = m % 60;
+        if (state.lang === 'ar') {
+          if (hrs === 0) return `${mins} د`;
+          return mins === 0 ? `${hrs} س` : `${hrs} س ${mins} د`;
+        }
+        if (hrs === 0) return `${mins}m`;
+        return mins === 0 ? `${hrs}h` : `${hrs}h ${mins}m`;
+      }
+
+      function playChime(type) {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const notes = type === 'complete' ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
+          const now = audioCtx.currentTime;
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.36);
+          });
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 3200);
+      }
+
+      function stopInterval() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        state.running = false;
+      }
+
+      function startInterval() {
+        stopInterval();
+        if (state.phase === 'complete') {
+          restartLadder();
+        }
+        state.running = true;
+        const tickMs = state.demoSpeed ? 16 : 1000;
+        timerInterval = setInterval(() => {
+          state.remainingSec -= 1;
+          if (state.remainingSec <= 0) {
+            handlePhaseComplete();
+          } else {
+            renderTimerOnly();
+          }
+        }, tickMs);
+        render();
+      }
+
+      function handlePhaseComplete() {
+        stopInterval();
+        const rungs = getRungs();
+        const t = I18N[state.lang];
+
+        if (state.phase === 'study') {
+          if (!state.completedIndices.includes(state.currentIndex)) {
+            state.completedIndices.push(state.currentIndex);
+          }
+          const finishedMin = rungs[state.currentIndex];
+
+          if (state.currentIndex >= rungs.length - 1) {
+            state.phase = 'complete';
+            state.remainingSec = 0;
+            state.totalPhaseSec = 1;
+            playChime('complete');
+            showToast(t.ladderCompleteToast);
+            saveState();
+            render();
+            return;
+          }
+
+          playChime('session');
+          showToast(t.sessionDoneToast(finishedMin));
+
+          if (state.breakMin > 0) {
+            state.phase = 'break';
+            state.remainingSec = state.breakMin * 60;
+            state.totalPhaseSec = state.breakMin * 60;
+            saveState();
+            render();
+            if (state.autoBreak) startInterval();
+          } else {
+            state.currentIndex += 1;
+            state.phase = 'study';
+            state.remainingSec = rungs[state.currentIndex] * 60;
+            state.totalPhaseSec = state.remainingSec;
+            saveState();
+            render();
+            if (state.autoNext) startInterval();
+          }
+        } else if (state.phase === 'break') {
+          state.currentIndex = Math.min(rungs.length - 1, state.currentIndex + 1);
+          state.phase = 'study';
+          state.remainingSec = rungs[state.currentIndex] * 60;
+          state.totalPhaseSec = state.remainingSec;
+          playChime('session');
+          showToast(t.breakDoneToast(rungs[state.currentIndex]));
+          saveState();
+          render();
+          if (state.autoNext) startInterval();
+        }
+      }
+
+      function restartLadder() {
+        stopInterval();
+        const rungs = getRungs();
+        state.currentIndex = 0;
+        state.phase = 'study';
+        state.completedIndices = [];
+        state.remainingSec = rungs[0] * 60;
+        state.totalPhaseSec = rungs[0] * 60;
+        saveState();
+        render();
+      }
+
+      function jumpToRung(idx) {
+        stopInterval();
+        const rungs = getRungs();
+        state.currentIndex = idx;
+        state.phase = 'study';
+        state.remainingSec = rungs[idx] * 60;
+        state.totalPhaseSec = rungs[idx] * 60;
+        saveState();
+        render();
+        showToast(I18N[state.lang].jumpedToast(rungs[idx]));
+      }
+
+      function renderTimerOnly() {
+        const clock = formatClock(state.remainingSec);
+        document.getElementById('timeDisplay').textContent = clock;
+        document.title = `${clock} — StepUp ${state.startMin}→${state.endMin}`;
+        const ring = document.getElementById('progressRing');
+        const denom = Math.max(1, state.totalPhaseSec);
+        const ratio = Math.min(1, Math.max(0, state.remainingSec / denom));
+        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
+      }
+
+      function updateSettingsPreview() {
+        const s = Math.max(1, parseInt(document.getElementById('inputStartMin').value, 10) || 1);
+        const e = Math.max(1, parseInt(document.getElementById('inputEndMin').value, 10) || 1);
+        const step = Math.max(1, parseInt(document.getElementById('inputStepMin').value, 10) || 1);
+        const el = document.getElementById('settingsPreview');
+        if (e < s) {
+          el.textContent = I18N[state.lang].invalidSettingsToast;
+          el.className = 'rounded-xl bg-rose-950/60 border border-rose-500/40 px-3 py-2 text-xs text-rose-300 font-medium text-center';
+          return;
+        }
+        const rungs = buildLadder(s, e, step);
+        const totalMin = rungs.reduce((a, b) => a + b, 0);
+        el.className = 'rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-emerald-300 font-medium text-center';
+        el.textContent = state.lang === 'ar'
+          ? `${rungs.length} جلسة • إجمالي ${formatDuration(totalMin)}`
+          : `${rungs.length} sessions • ${formatDuration(totalMin)} total study time`;
+      }
+
+      function render() {
+        const t = I18N[state.lang];
+        const rungs = getRungs();
+        const currentMin = rungs[state.currentIndex] || rungs[0];
+        const totalLadderMin = rungs.reduce((a, b) => a + b, 0);
+        const completedMin = state.completedIndices.reduce((sum, idx) => sum + (rungs[idx] || 0), 0);
+        const remainingMin = Math.max(0, totalLadderMin - completedMin);
+        const pct = totalLadderMin > 0 ? Math.round((completedMin / totalLadderMin) * 100) : 0;
+
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+
+        document.getElementById('appTitle').textContent = `${t.titlePrefix} ${state.startMin}→${state.endMin}`;
+        document.getElementById('desktopBadge').textContent = t.desktopBadge;
+        document.getElementById('appSubtitle').textContent = t.subtitle;
+        document.getElementById('langBtn').textContent = t.langBtn;
+        document.getElementById('settingsBtnLabel').textContent = t.settingsBtn;
+        document.getElementById('soundLabel').textContent = state.soundEnabled ? t.soundOn : t.soundOff;
+
+        const speedBtn = document.getElementById('speedBtn');
+        speedBtn.textContent = state.demoSpeed ? '60x' : '1x';
+        speedBtn.className = state.demoSpeed
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-400/50 bg-amber-500/20 text-amber-300 transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-800/80 text-slate-300 hover:text-white transition';
+
+        document.getElementById('soundIconOn').classList.toggle('hidden', !state.soundEnabled);
+        document.getElementById('soundIconOff').classList.toggle('hidden', state.soundEnabled);
+
+        const phaseBadge = document.getElementById('phaseBadge');
+        const phaseDot = document.getElementById('phaseDot');
+        const phaseLabel = document.getElementById('phaseLabel');
+        const ring = document.getElementById('progressRing');
+
+        if (state.phase === 'break') {
+          phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
+          phaseDot.className = 'w-2 h-2 rounded-full bg-sky-400';
+          phaseLabel.textContent = t.breakPhase;
+          ring.setAttribute('stroke', '#38bdf8');
+          document.getElementById('currentRungLabel').textContent = t.breakRungLabel(state.breakMin);
+        } else if (state.phase === 'complete') {
+          phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          phaseDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          phaseLabel.textContent = t.donePhase;
+          ring.setAttribute('stroke', '#f59e0b');
+          document.getElementById('currentRungLabel').textContent = t.donePhase;
+        } else {
+          phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          phaseDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          phaseLabel.textContent = t.focusPhase;
+          ring.setAttribute('stroke', '#10b981');
+          document.getElementById('currentRungLabel').textContent = t.rungLabel(currentMin);
+        }
+
+        document.getElementById('sessionCounter').textContent = t.sessionOf(state.currentIndex + 1, rungs.length);
+
+        const nextHint = document.getElementById('nextRungHint');
+        if (state.phase === 'complete') {
+          nextHint.textContent = t.allDoneHint;
+        } else if (state.currentIndex < rungs.length - 1) {
+          nextHint.textContent = t.nextRung(rungs[state.currentIndex + 1]);
+        } else {
+          nextHint.textContent = t.finalRung;
+        }
+
+        document.getElementById('topicLabel').textContent = t.topicLabel;
+        document.getElementById('topicInput').placeholder = t.topicPlaceholder;
+        document.getElementById('scPlay').textContent = t.scPlay;
+        document.getElementById('scReset').textContent = t.scReset;
+        document.getElementById('scNext').textContent = t.scNext;
+        document.getElementById('scMute').textContent = t.scMute;
+
+        renderTimerOnly();
+
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const startPauseText = document.getElementById('startPauseText');
+        if (state.running) {
+          playIcon.classList.add('hidden');
+          pauseIcon.classList.remove('hidden');
+          startPauseText.textContent = t.pause;
+        } else {
+          playIcon.classList.remove('hidden');
+          pauseIcon.classList.add('hidden');
+          startPauseText.textContent = state.phase === 'complete'
+            ? t.restart
+            : (state.remainingSec < state.totalPhaseSec ? t.resume : t.start);
+        }
+
+        // Right column stats
+        document.getElementById('overallProgressLabel').textContent = t.dailyProgress;
+        document.getElementById('etaHint').textContent = t.etaHint(rungs.length, totalLadderMin);
+        document.getElementById('overallPct').textContent = `${pct}%`;
+        document.getElementById('overallBar').style.width = `${pct}%`;
+        document.getElementById('statStudied').textContent = formatDuration(completedMin);
+        document.getElementById('statTarget').textContent = formatDuration(totalLadderMin);
+        document.getElementById('statRemaining').textContent = formatDuration(remainingMin);
+        document.getElementById('statCompletedCount').textContent = `${state.completedIndices.length} / ${rungs.length}`;
+        document.getElementById('lblStudied').textContent = t.studied;
+        document.getElementById('lblTarget').textContent = t.fullLadder;
+        document.getElementById('lblRemaining').textContent = t.remaining;
+        document.getElementById('lblCompletedCount').textContent = t.completed;
+
+        // Ladder Grid
+        document.getElementById('ladderHeading').textContent = t.ladderHeading(state.startMin, state.endMin);
+        document.getElementById('ladderSubheading').textContent = t.ladderSubheading;
+        document.getElementById('restartLadderBtn').textContent = t.restartLadder;
+        document.getElementById('formulaTitle').textContent = t.formulaTitle;
+        document.getElementById('formulaDesc').textContent = t.formulaDesc(
+          state.startMin, state.endMin, rungs.length, formatDuration(totalLadderMin)
+        );
+
+        const gridEl = document.getElementById('ladderGrid');
+        gridEl.innerHTML = '';
+        rungs.forEach((m, idx) => {
+          const isDone = state.completedIndices.includes(idx);
+          const isCur = idx === state.currentIndex && state.phase !== 'complete';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.rungIdx = String(idx);
+          btn.className = isCur
+            ? 'py-2.5 px-2 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex flex-col items-center justify-center transition active:scale-95'
+            : isDone
+            ? 'py-2.5 px-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold text-sm flex flex-col items-center justify-center transition hover:bg-emerald-500/25'
+            : 'py-2.5 px-2 rounded-2xl bg-slate-800/70 border border-slate-700/80 text-slate-200 font-semibold text-sm flex flex-col items-center justify-center transition hover:border-slate-500 hover:bg-slate-800';
+          btn.innerHTML = `<span class="tabular-nums">${m}${state.lang === 'ar' ? ' د' : 'm'}</span><span class="text-[10px] opacity-75 mt-0.5">${isDone ? '✓' : `#${idx + 1}`}</span>`;
+          gridEl.appendChild(btn);
+        });
+
+        // Settings modal labels
+        document.getElementById('settingsHeading').textContent = t.settingsHeading;
+        document.getElementById('settingsSubheading').textContent = t.settingsSubheading;
+        document.getElementById('presetsLabel').textContent = t.presetsLabel;
+        document.getElementById('lblStartMin').textContent = t.startMin;
+        document.getElementById('lblEndMin').textContent = t.endMin;
+        document.getElementById('lblStepMin').textContent = t.stepMin;
+        document.getElementById('lblBreakMin').textContent = t.breakMin;
+        document.getElementById('lblAutoBreak').textContent = t.autoBreak;
+        document.getElementById('lblAutoNext').textContent = t.autoNext;
+        document.getElementById('applySettingsBtn').textContent = t.applySettings;
+        updateSettingsPreview();
+      }
+
+      function toggleStartPause() {
+        if (state.running) {
+          stopInterval();
+          saveState();
+          render();
+        } else {
+          startInterval();
+        }
+      }
+
+      function resetCurrentSession() {
+        stopInterval();
+        const rungs = getRungs();
+        if (state.phase === 'break') {
+          state.remainingSec = state.breakMin * 60;
+          state.totalPhaseSec = state.breakMin * 60;
+        } else {
+          state.phase = 'study';
+          state.remainingSec = rungs[state.currentIndex] * 60;
+          state.totalPhaseSec = state.remainingSec;
+        }
+        saveState();
+        render();
+      }
+
+      document.getElementById('startPauseBtn').addEventListener('click', toggleStartPause);
+      document.getElementById('resetSessionBtn').addEventListener('click', resetCurrentSession);
+      document.getElementById('skipBtn').addEventListener('click', () => {
+        if (state.phase === 'complete') restartLadder();
+        else handlePhaseComplete();
+      });
+
+      document.getElementById('soundBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        render();
+      });
+
+      document.getElementById('speedBtn').addEventListener('click', () => {
+        const wasRunning = state.running;
+        state.demoSpeed = !state.demoSpeed;
+        saveState();
+        if (wasRunning) startInterval();
+        else render();
+      });
+
+      document.getElementById('langBtn').addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'ar' : 'en';
+        saveState();
+        render();
+      });
+
+      document.getElementById('topicInput').addEventListener('input', (e) => {
+        state.topic = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('restartLadderBtn').addEventListener('click', restartLadder);
+
+      document.getElementById('ladderGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-rung-idx]');
+        if (btn) jumpToRung(parseInt(btn.dataset.rungIdx, 10));
+      });
+
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('settingsToggleBtn').addEventListener('click', () => {
+        settingsModal.classList.remove('hidden');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+      });
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (p === 'usmle') {
+            document.getElementById('inputStartMin').value = 8;
+            document.getElementById('inputEndMin').value = 30;
+            document.getElementById('inputStepMin').value = 1;
+            document.getElementById('inputBreakMin').value = 2;
+          } else if (p === 'sprint') {
+            document.getElementById('inputStartMin').value = 8;
+            document.getElementById('inputEndMin').value = 20;
+            document.getElementById('inputStepMin').value = 1;
+            document.getElementById('inputBreakMin').value = 2;
+          } else if (p === 'gentle') {
+            document.getElementById('inputStartMin').value = 5;
+            document.getElementById('inputEndMin').value = 25;
+            document.getElementById('inputStepMin').value = 1;
+            document.getElementById('inputBreakMin').value = 2;
+          }
+          updateSettingsPreview();
+        });
+      });
+
+      ['inputStartMin', 'inputEndMin', 'inputStepMin', 'inputBreakMin'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateSettingsPreview);
+      });
+
+      document.getElementById('applySettingsBtn').addEventListener('click', () => {
+        const s = Math.max(1, Math.min(60, parseInt(document.getElementById('inputStartMin').value, 10) || 8));
+        const e = Math.max(1, Math.min(120, parseInt(document.getElementById('inputEndMin').value, 10) || 30));
+        const step = Math.max(1, Math.min(15, parseInt(document.getElementById('inputStepMin').value, 10) || 1));
+        const brk = Math.max(0, Math.min(30, parseInt(document.getElementById('inputBreakMin').value, 10) || 0));
+        if (e < s) {
+          showToast(I18N[state.lang].invalidSettingsToast);
+          return;
+        }
+        state.startMin = s;
+        state.endMin = e;
+        state.stepMin = step;
+        state.breakMin = brk;
+        state.autoBreak = document.getElementById('inputAutoBreak').checked;
+        state.autoNext = document.getElementById('inputAutoNext').checked;
+        restartLadder();
+        settingsModal.classList.add('hidden');
+        showToast(I18N[state.lang].settingsSavedToast);
+      });
+
+      // Desktop Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (!settingsModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') settingsModal.classList.add('hidden');
+          return;
+        }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          toggleStartPause();
+        } else if (e.key === 'r' || e.key === 'R') {
+          resetCurrentSession();
+        } else if (e.key === 'n' || e.key === 'N') {
+          if (state.phase === 'complete') restartLadder();
+          else handlePhaseComplete();
+        } else if (e.key === 'm' || e.key === 'M') {
+          state.soundEnabled = !state.soundEnabled;
+          saveState();
+          render();
+        }
+      });
+
+      // Init
+      loadState();
+      document.getElementById('topicInput').value = state.topic || '';
+      document.getElementById('inputStartMin').value = state.startMin;
+      document.getElementById('inputEndMin').value = state.endMin;
+      document.getElementById('inputStepMin').value = state.stepMin;
+      document.getElementById('inputBreakMin').value = state.breakMin;
+      document.getElementById('inputAutoBreak').checked = state.autoBreak;
+      document.getElementById('inputAutoNext').checked = state.autoNext;
+      render();
+    })();
+  </script>
+</body>
+</html>
