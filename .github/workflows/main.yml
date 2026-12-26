@@ -24,13 +24,13 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          if [ -f "ProgressiveStudyTimer_Android/build.gradle.kts" ]; then
-            cd ProgressiveStudyTimer_Android
-          fi
+          rm -rf build_src
+          unzip -o ProgressiveStudyTimer_Android.zip -d build_src
+          cd build_src/ProgressiveStudyTimer_Android
           gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: StepUpTimer-APK
-          path: "**/app/build/outputs/apk/debug/app-debug.apk"
+          path: build_src/ProgressiveStudyTimer_Android/app/build/outputs/apk/debug/app-debug.apk
