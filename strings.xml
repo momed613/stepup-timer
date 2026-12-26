@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">مؤقت التدرج ٨←٣٠</string>
+    <string name="focus_session">جلسة دراسة</string>
+    <string name="short_break">استراحة قصيرة</string>
+    <string name="ladder_complete">اكتمل السلم!</string>
+    <string name="start">ابدأ</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="resume">استئناف</string>
+    <string name="restart">إعادة</string>
+    <string name="tab_timer">المؤقت</string>
+    <string name="tab_ladder">السلم</string>
+    <string name="tab_settings">الإعدادات</string>
+</resources>

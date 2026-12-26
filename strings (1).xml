@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">StepUp 8→30</string>
+    <string name="focus_session">Focus Session</string>
+    <string name="short_break">Short Break</string>
+    <string name="ladder_complete">Ladder Complete!</string>
+    <string name="start">Start</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="restart">Restart</string>
+    <string name="tab_timer">Timer</string>
+    <string name="tab_ladder">Ladder</string>
+    <string name="tab_settings">Settings</string>
+</resources>
