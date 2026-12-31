@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StepUp 8→30 — Desktop Progressive Study Timer</title>
+  <title>StepUp 8→30 — Progressive Study Timer</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -45,10 +45,10 @@
 <body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
   <div class="min-h-screen flex flex-col max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 gap-5">
 
-    <!-- Desktop Window Header Bar -->
+    <!-- Header Bar -->
     <header class="rounded-2xl bg-slate-900/90 backdrop-blur-xl border border-slate-800/90 px-5 py-3.5 shadow-xl flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+        <div id="logoBox" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
           <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="13" r="8"></circle>
             <path d="M12 9v4l2.5 2.5"></path>
@@ -58,13 +58,34 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 id="appTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">StepUp 8→30</h1>
-            <span id="desktopBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">Desktop</span>
+            <span id="modeBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">DrO Mode</span>
           </div>
           <p id="appSubtitle" class="text-xs text-slate-400 truncate">Progressive Study Ladder Workstation</p>
         </div>
       </div>
 
+      <!-- Mode Switcher (DrO vs Modified) -->
+      <div class="inline-flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-800 shadow-inner" role="tablist" aria-label="Study Mode">
+        <button id="modeDroBtn" type="button" role="tab"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 shadow">
+          <span id="modeDroLabel">DrO Mode</span>
+        </button>
+        <button id="modeModBtn" type="button" role="tab"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <span id="modeModLabel">Modified Mode</span>
+        </button>
+      </div>
+
+      <!-- Utility Controls -->
       <div class="flex items-center gap-2 flex-wrap">
+        <button id="popupBtn" type="button" title="Open floating pop-up timer"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-800/80 text-slate-200 hover:bg-slate-800 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <rect x="11" y="11" width="8" height="7" rx="1.5" fill="currentColor" stroke="none"></rect>
+          </svg>
+          <span id="popupBtnLabel">Pop-up</span>
+        </button>
         <button id="speedBtn" type="button" title="Toggle 60x demo speed"
           class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-800/80 text-slate-300 hover:text-white hover:border-slate-600 transition">
           1x
@@ -101,11 +122,11 @@
     <!-- Toast Notification -->
     <div id="toast" class="hidden rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-4 py-2.5 text-emerald-200 text-xs font-semibold text-center"></div>
 
-    <!-- Main 2-Column Desktop Workspace -->
+    <!-- Main 2-Column Workspace -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
 
-      <!-- LEFT COLUMN (5 cols): Active Focus Timer & Session Topic -->
-      <section class="lg:col-span-5 rounded-3xl bg-slate-900/90 backdrop-blur-xl border border-slate-800/90 p-6 shadow-2xl flex flex-col justify-between gap-5">
+      <!-- LEFT COLUMN (5 cols): Active Focus Timer & Output Target -->
+      <section class="lg:col-span-5 rounded-3xl bg-slate-900/90 backdrop-blur-xl border border-slate-800/90 p-6 shadow-2xl flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
           <span id="phaseBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
             <span id="phaseDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -116,9 +137,15 @@
           </span>
         </div>
 
+        <!-- Contextual Guidance Banner (Modified Mode: Task Alignment or Restorative Break) -->
+        <div id="guidanceBanner" class="hidden rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed border">
+          <div id="guidanceTitle" class="font-bold mb-0.5"></div>
+          <div id="guidanceBody" class="opacity-90"></div>
+        </div>
+
         <!-- Circular Countdown -->
-        <div class="relative flex items-center justify-center py-2">
-          <svg class="w-64 h-64 sm:w-72 sm:h-72 -rotate-90" viewBox="0 0 260 260" aria-hidden="true">
+        <div class="relative flex items-center justify-center py-1">
+          <svg class="w-60 h-60 sm:w-68 sm:h-68 -rotate-90" viewBox="0 0 260 260" aria-hidden="true">
             <circle cx="130" cy="130" r="112" fill="none" stroke="rgba(30, 41, 59, 0.9)" stroke-width="13" />
             <circle id="progressRing" cx="130" cy="130" r="112" fill="none"
               stroke="#10b981" stroke-width="13" stroke-linecap="round"
@@ -130,7 +157,7 @@
             <span id="currentRungLabel" class="text-xs font-semibold uppercase tracking-widest text-slate-400">
               8 min rung
             </span>
-            <div id="timeDisplay" class="text-6xl font-extrabold tracking-tight text-white tabular-nums mt-1">
+            <div id="timeDisplay" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-white tabular-nums mt-1">
               08:00
             </div>
             <span id="nextRungHint" class="text-xs font-medium text-slate-400 mt-2">
@@ -139,11 +166,16 @@
           </div>
         </div>
 
-        <!-- Current Focus Topic Input -->
+        <!-- Topic / Per-Block Concrete Output Target Input -->
         <div class="space-y-1.5">
-          <label id="topicLabel" for="topicInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Current Focus Topic
-          </label>
+          <div class="flex items-center justify-between">
+            <label id="topicLabel" for="topicInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Current Focus Topic
+            </label>
+            <span id="targetTag" class="hidden text-[10px] font-semibold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded-md">
+              Block #1 Deliverable
+            </span>
+          </div>
           <input id="topicInput" type="text" placeholder="e.g., USMLE — Cardiology Block 1"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
         </div>
@@ -188,7 +220,7 @@
         </div>
       </section>
 
-      <!-- RIGHT COLUMN (7 cols): Daily Stats + Always-Visible 8->30 Ladder Grid -->
+      <!-- RIGHT COLUMN (7 cols): Daily Stats + Ladder / Modified Blueprint -->
       <section class="lg:col-span-7 flex flex-col gap-5">
 
         <!-- Cumulative Stats Strip -->
@@ -225,20 +257,30 @@
           </div>
         </div>
 
-        <!-- Interactive 8->30 Ladder Grid -->
+        <!-- Interactive Ladder / Modified Blueprint Card -->
         <div class="rounded-3xl bg-slate-900/90 backdrop-blur-xl border border-slate-800/90 p-5 shadow-xl flex-1 flex flex-col gap-4">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 id="ladderHeading" class="text-sm font-bold text-white">Study Ladder (8 → 30 min)</h2>
               <p id="ladderSubheading" class="text-xs text-slate-400">Click any rung to jump directly to that session</p>
             </div>
-            <button id="restartLadderBtn" type="button"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
-              Restart Ladder
-            </button>
+            <div class="flex items-center gap-2">
+              <button id="skipRampBtn" type="button"
+                class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25 transition">
+                ⚡ Skip Ramp-Up
+              </button>
+              <button id="restartLadderBtn" type="button"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
+                Restart Ladder
+              </button>
+            </div>
           </div>
 
+          <!-- DrO Flat Grid -->
           <div id="ladderGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5"></div>
+
+          <!-- Modified 4-Phase Blueprint -->
+          <div id="modifiedBlueprint" class="hidden space-y-3"></div>
 
           <div class="mt-auto rounded-2xl bg-slate-950/60 border border-slate-800/90 px-4 py-3 text-xs text-slate-400 leading-relaxed">
             <span id="formulaTitle" class="font-semibold text-slate-200">Strategy:</span>
@@ -251,7 +293,7 @@
 
   <!-- Settings Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700/90 p-6 shadow-2xl space-y-5">
+    <div id="settingsDialog" class="w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700/90 p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
           <h2 id="settingsHeading" class="text-base font-bold text-white">Ladder Settings</h2>
@@ -266,49 +308,110 @@
         </button>
       </div>
 
-      <!-- Presets -->
-      <div class="space-y-2">
-        <div id="presetsLabel" class="text-xs font-semibold text-slate-400">Quick Presets</div>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-preset="usmle"
-            class="preset-btn px-2.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 transition text-center">
-            USMLE 8→30
-            <span class="block text-[10px] text-slate-400 font-normal">7h 17m</span>
-          </button>
-          <button type="button" data-preset="sprint"
-            class="preset-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-200 text-xs font-semibold hover:bg-slate-800 transition text-center">
-            Half Day 8→20
-            <span class="block text-[10px] text-slate-400 font-normal">3h 02m</span>
-          </button>
-          <button type="button" data-preset="gentle"
-            class="preset-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-200 text-xs font-semibold hover:bg-slate-800 transition text-center">
-            Gentle 5→25
-            <span class="block text-[10px] text-slate-400 font-normal">5h 15m</span>
-          </button>
+      <!-- DrO Settings Section -->
+      <div id="droSettingsSection" class="space-y-4">
+        <div class="space-y-2">
+          <div id="presetsLabel" class="text-xs font-semibold text-slate-400">Quick Presets</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-preset="usmle"
+              class="preset-btn px-2.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 transition text-center">
+              USMLE 8→30
+              <span class="block text-[10px] text-slate-400 font-normal">7h 17m</span>
+            </button>
+            <button type="button" data-preset="sprint"
+              class="preset-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-200 text-xs font-semibold hover:bg-slate-800 transition text-center">
+              Half Day 8→20
+              <span class="block text-[10px] text-slate-400 font-normal">3h 02m</span>
+            </button>
+            <button type="button" data-preset="gentle"
+              class="preset-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-200 text-xs font-semibold hover:bg-slate-800 transition text-center">
+              Gentle 5→25
+              <span class="block text-[10px] text-slate-400 font-normal">5h 15m</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span id="lblStartMin" class="text-xs font-medium text-slate-300">Start (min)</span>
+            <input id="inputStartMin" type="number" min="1" max="60" value="8"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
+          </label>
+          <label class="block space-y-1">
+            <span id="lblEndMin" class="text-xs font-medium text-slate-300">End (min)</span>
+            <input id="inputEndMin" type="number" min="2" max="120" value="30"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
+          </label>
+          <label class="block space-y-1">
+            <span id="lblStepMin" class="text-xs font-medium text-slate-300">Step (+min)</span>
+            <input id="inputStepMin" type="number" min="1" max="15" value="1"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
+          </label>
+          <label class="block space-y-1">
+            <span id="lblBreakMin" class="text-xs font-medium text-slate-300">Break (min)</span>
+            <input id="inputBreakMin" type="number" min="0" max="30" value="2"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
+          </label>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <label class="block space-y-1">
-          <span id="lblStartMin" class="text-xs font-medium text-slate-300">Start (min)</span>
-          <input id="inputStartMin" type="number" min="1" max="60" value="8"
-            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
-        </label>
-        <label class="block space-y-1">
-          <span id="lblEndMin" class="text-xs font-medium text-slate-300">End (min)</span>
-          <input id="inputEndMin" type="number" min="2" max="120" value="30"
-            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
-        </label>
-        <label class="block space-y-1">
-          <span id="lblStepMin" class="text-xs font-medium text-slate-300">Step (+min)</span>
-          <input id="inputStepMin" type="number" min="1" max="15" value="1"
-            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
-        </label>
-        <label class="block space-y-1">
-          <span id="lblBreakMin" class="text-xs font-medium text-slate-300">Break (min)</span>
-          <input id="inputBreakMin" type="number" min="0" max="30" value="2"
-            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
-        </label>
+      <!-- Modified Mode Settings Section (Sessions + Timing + Breaks) -->
+      <div id="modSettingsSection" class="hidden space-y-4">
+        <div class="rounded-xl bg-indigo-500/10 border border-indigo-500/30 px-3 py-2.5 text-xs text-indigo-200 leading-relaxed" id="modSettingsNote">
+          Adjust the number of sessions (0–10) and duration (min) for each phase, plus break intervals below:
+        </div>
+
+        <!-- Per-Phase Sessions & Timing Editor -->
+        <div class="space-y-2.5">
+          <div id="modPhasesEditorTitle" class="text-xs font-bold uppercase tracking-wider text-slate-400">
+            Study Sessions &amp; Timing (min)
+          </div>
+          <div id="modPhasesEditor" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Break Durations -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-800">
+          <div id="modBreaksTitle" class="text-xs font-bold uppercase tracking-wider text-slate-400">
+            Break Intervals (min)
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block space-y-1">
+              <span id="lblModRampBrk" class="text-xs font-medium text-slate-300">Ramp Break (2–5m)</span>
+              <input id="inputModRampBrk" type="number" min="0" max="15" value="3"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-indigo-400" />
+            </label>
+            <label class="block space-y-1">
+              <span id="lblModPostRampBrk" class="text-xs font-medium text-slate-300">Post-Ramp (min)</span>
+              <input id="inputModPostRampBrk" type="number" min="0" max="30" value="10"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-indigo-400" />
+            </label>
+            <label class="block space-y-1">
+              <span id="lblModMorningBrk" class="text-xs font-medium text-slate-300">Morning Break (10–15m)</span>
+              <input id="inputModMorningBrk" type="number" min="0" max="30" value="12"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-indigo-400" />
+            </label>
+            <label class="block space-y-1">
+              <span id="lblModLunchBrk" class="text-xs font-medium text-slate-300">Lunch Reset (45–60m)</span>
+              <input id="inputModLunchBrk" type="number" min="0" max="90" value="45"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-indigo-400" />
+            </label>
+            <label class="block space-y-1">
+              <span id="lblModAfternoonBrk" class="text-xs font-medium text-slate-300">Afternoon Break (min)</span>
+              <input id="inputModAfternoonBrk" type="number" min="0" max="30" value="15"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-indigo-400" />
+            </label>
+            <label class="block space-y-1">
+              <span id="lblModTaperBrk" class="text-xs font-medium text-slate-300">Taper Break (min)</span>
+              <input id="inputModTaperBrk" type="number" min="0" max="30" value="10"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold tabular-nums focus:outline-none focus:border-indigo-400" />
+            </label>
+          </div>
+        </div>
+
+        <button id="resetModDefaultsBtn" type="button"
+          class="w-full py-2 rounded-xl border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white text-xs font-semibold transition">
+          Restore Default Schedule &amp; Breaks
+        </button>
       </div>
 
       <div class="space-y-3 pt-2 border-t border-slate-800">
@@ -328,128 +431,416 @@
 
       <button id="applySettingsBtn" type="button"
         class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition active:scale-95">
-        Apply & Reset Ladder
+        Apply &amp; Reset Ladder
       </button>
     </div>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'stepup_desktop_timer_v1';
+      const STORAGE_KEY = 'stepup_desktop_timer_v2';
+      const LEGACY_KEY = 'stepup_desktop_timer_v1';
       const RING_CIRCUMFERENCE = 2 * Math.PI * 112;
+      const MAX_PHASE_SESSIONS = 10;
+
+      const MODIFIED_PHASE_META = [
+        {
+          id: 'ramp',
+          number: 1,
+          color: '#34d399',
+          badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          dotCls: 'bg-emerald-400',
+          cardBorder: 'border-emerald-500/30'
+        },
+        {
+          id: 'morning',
+          number: 2,
+          color: '#818cf8',
+          badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+          dotCls: 'bg-indigo-400',
+          cardBorder: 'border-indigo-500/30'
+        },
+        {
+          id: 'afternoon',
+          number: 3,
+          color: '#38bdf8',
+          badgeCls: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+          dotCls: 'bg-sky-400',
+          cardBorder: 'border-sky-500/30'
+        },
+        {
+          id: 'taper',
+          number: 4,
+          color: '#fbbf24',
+          badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          dotCls: 'bg-amber-400',
+          cardBorder: 'border-amber-500/30'
+        }
+      ];
+
+      const DEFAULT_MOD_PHASES = {
+        ramp: [10, 20, 30],
+        morning: [60, 60, 60],
+        afternoon: [60, 60],
+        taper: [40, 30, 15]
+      };
+
+      const DEFAULT_MOD_BREAKS = {
+        ramp: 3,
+        postRamp: 10,
+        morning: 12,
+        lunch: 45,
+        afternoon: 15,
+        taper: 10
+      };
+
+      function cloneDefaultPhases() {
+        return {
+          ramp: [...DEFAULT_MOD_PHASES.ramp],
+          morning: [...DEFAULT_MOD_PHASES.morning],
+          afternoon: [...DEFAULT_MOD_PHASES.afternoon],
+          taper: [...DEFAULT_MOD_PHASES.taper]
+        };
+      }
+
+      function sanitizePhases(phasesObj) {
+        const out = {};
+        let total = 0;
+        MODIFIED_PHASE_META.forEach((meta) => {
+          const arr = Array.isArray(phasesObj?.[meta.id]) ? phasesObj[meta.id] : DEFAULT_MOD_PHASES[meta.id];
+          out[meta.id] = arr
+            .slice(0, MAX_PHASE_SESSIONS)
+            .map((v) => Math.max(1, Math.min(180, parseInt(v, 10) || 15)));
+          total += out[meta.id].length;
+        });
+        if (total === 0) return cloneDefaultPhases();
+        return out;
+      }
+
+      function nextDefaultDuration(phaseId, currentArr) {
+        if (!currentArr.length) {
+          if (phaseId === 'ramp') return 10;
+          if (phaseId === 'taper') return 30;
+          return 60;
+        }
+        const last = currentArr[currentArr.length - 1];
+        if (phaseId === 'ramp') return Math.min(180, last + 10);
+        if (phaseId === 'taper') return Math.max(10, last - 10);
+        return last;
+      }
+
+      function buildModifiedBlocksFromPhases(phasesObj) {
+        const blocks = [];
+        MODIFIED_PHASE_META.forEach((meta) => {
+          const list = Array.isArray(phasesObj?.[meta.id]) ? phasesObj[meta.id] : [];
+          list.forEach((dur, posInPhase) => {
+            let breakKey = null;
+            if (meta.id === 'ramp') {
+              breakKey = posInPhase < list.length - 1 ? 'ramp' : 'postRamp';
+            } else if (meta.id === 'morning') {
+              breakKey = posInPhase < list.length - 1 ? 'morning' : 'lunch';
+            } else if (meta.id === 'afternoon') {
+              breakKey = 'afternoon';
+            } else if (meta.id === 'taper') {
+              breakKey = 'taper';
+            }
+            blocks.push({
+              index: blocks.length,
+              duration: Math.max(1, Math.min(180, parseInt(dur, 10) || 15)),
+              breakKey,
+              phaseId: meta.id,
+              phaseNumber: meta.number,
+              color: meta.color,
+              badgeCls: meta.badgeCls,
+              dotCls: meta.dotCls
+            });
+          });
+        });
+        // Last block of the day never has a trailing break
+        if (blocks.length > 0) {
+          blocks[blocks.length - 1].breakKey = null;
+        }
+        return blocks;
+      }
 
       const I18N = {
         en: {
-          titlePrefix: 'StepUp',
-          desktopBadge: 'Desktop',
-          subtitle: 'Progressive Study Ladder Workstation',
+          titleDroPrefix: 'StepUp',
+          titleMod: 'StepUp Modified',
+          droMode: 'DrO Mode',
+          modMode: 'Modified Mode',
+          subtitleDro: 'Dr. Osama Linear Ladder (8→30)',
+          subtitleMod: 'Ramp–Plateau–Taper',
           langBtn: 'عربي',
           soundOn: 'Sound On',
           soundOff: 'Muted',
           settingsBtn: 'Settings',
+          popupBtn: 'Pop-up',
+          popupCloseBtn: 'Close Pop-up',
+          popupOpenedToast: 'Floating pop-up timer opened.',
+          popupBlockedToast: 'Pop-up was blocked by browser — allow pop-ups for this site or use Chrome/Edge.',
           focusPhase: 'Focus Session',
           breakPhase: 'Short Break',
-          donePhase: 'Ladder Complete!',
+          restorativeBreakPhase: 'Restorative Break',
+          lunchBreakPhase: 'Lunch Reset',
+          donePhase: 'Protocol Complete!',
           sessionOf: (cur, total) => `Session ${cur} / ${total}`,
+          blockOf: (cur, total) => `Block ${cur} / ${total}`,
           rungLabel: (m) => `${m} min rung`,
+          blockLabel: (m) => `${m} min block`,
           breakRungLabel: (m) => `${m} min break`,
+          lunchRungLabel: (m) => `${m} min lunch reset`,
           nextRung: (m) => `Next: ${m} min`,
-          finalRung: 'Final session of the ladder!',
-          allDoneHint: 'Great work — full ladder finished',
-          topicLabel: 'Current Focus Topic',
-          topicPlaceholder: 'e.g., USMLE — Cardiology Block 1',
+          nextModHint: (brk, nextM, isLunch) =>
+            brk > 0
+              ? `${isLunch ? 'Lunch' : 'Break'}: ${brk}m • Next: ${nextM}m`
+              : `Next: ${nextM} min`,
+          finalRung: 'Final block of the day!',
+          allDoneHint: 'Great work — full protocol finished',
+          topicLabelDro: 'Current Focus Topic',
+          topicPlaceholderDro: 'e.g., USMLE — Cardiology Block 1',
+          topicLabelMod: 'Concrete Output Target (Deliverable)',
+          targetTag: (n) => `Block #${n} Goal`,
+          targetPlaceholders: {
+            ramp: 'e.g., Clear 80 due flashcards + review 10 yesterday incorrects',
+            morning: 'e.g., Complete & dissect 40 timed QBank questions (Cardio)',
+            afternoon: 'e.g., Synthesize 20 QBank errors into high-yield notes',
+            taper: 'e.g., Watch 2 targeted videos & build 15 new recall cards'
+          },
           start: 'Start',
           pause: 'Pause',
           resume: 'Resume',
           restart: 'Restart',
           restartLadder: 'Restart Ladder',
+          restartProtocol: 'Restart Day',
+          skipRampBtn: '⚡ Skip Ramp-Up',
           scPlay: 'Play/Pause',
           scReset: 'Reset',
           scNext: 'Next',
           scMute: 'Mute',
-          dailyProgress: 'Daily Ladder Progress',
-          etaHint: (count, totalMin) => `${count} sessions • ${totalMin} min total`,
+          dailyProgressDro: 'Daily Ladder Progress',
+          dailyProgressMod: 'Modified Protocol Progress',
+          etaHintDro: (count, totalMin) => `${count} sessions • ${totalMin} min total`,
+          etaHintMod: (count, totalMin, breaks) => `${count} blocks • ${totalMin} min net • ${breaks} breaks`,
           studied: 'Studied',
-          fullLadder: 'Full Ladder',
+          fullLadder: 'Full Target',
           remaining: 'Remaining',
           completed: 'Completed',
-          ladderHeading: (s, e) => `Study Ladder (${s} → ${e} min)`,
-          ladderSubheading: 'Click any rung to jump directly to that session',
-          formulaTitle: 'Strategy:',
-          formulaDesc: (s, e, count, totalStr) =>
+          ladderHeadingDro: (s, e) => `DrO Study Ladder (${s} → ${e} min)`,
+          ladderSubheadingDro: 'Click any rung to jump directly to that session',
+          ladderHeadingMod: (totalStr) => `Ramp–Plateau–Taper Blueprint (${totalStr} Net)`,
+          ladderSubheadingMod: 'Click any block to jump • Customize sessions & timings in Settings',
+          formulaTitleDro: 'DrO Strategy:',
+          formulaDescDro: (s, e, count, totalStr) =>
             `Start at ${s} minutes to break procrastination, then add +1 minute each session. Reaching ${e} minutes completes ${count} sessions (${totalStr}).`,
-          settingsHeading: 'Ladder Settings',
-          settingsSubheading: 'Customize your progressive study ramp',
+          formulaTitleMod: 'High-Energy Day Tip:',
+          formulaDescMod:
+            'On zero-resistance mornings, skip Phase 1 and start straight at a Plateau block. Keep the Ramp-Up as your fallback protocol for low-motivation mornings.',
+          phases: {
+            ramp: {
+              name: 'Phase 1 • Ramp-Up (Beat Inertia)',
+              short: 'Ramp-Up',
+              tasks: 'Daily flashcards, reviewing yesterday’s incorrects',
+              breakDesc: (b) => `${b.ramp}m between blocks • ${b.postRamp}m after`
+            },
+            morning: {
+              name: 'Phase 2 • Morning Plateau (Peak Focus)',
+              short: 'Morning Plateau',
+              tasks: 'Timed 40-Q QBank blocks (exam stamina), deep error review, hardest topics',
+              breakDesc: (b) => `${b.morning}m between blocks • ${b.lunch}m lunch reset`
+            },
+            afternoon: {
+              name: 'Phase 3 • Afternoon Plateau (Sustained Work)',
+              short: 'Afternoon Plateau',
+              tasks: 'Remaining QBank review, active note synthesis',
+              breakDesc: (b) => `${b.afternoon}m between blocks`
+            },
+            taper: {
+              name: 'Phase 4 • Taper-Down (Match Fatigue)',
+              short: 'Taper-Down',
+              tasks: 'Targeted videos, creating new flashcards, light recap',
+              breakDesc: (b) => `${b.taper}m between blocks`
+            }
+          },
+          guidanceTaskTitle: 'Best-Matched Cognitive Tasks',
+          guidanceBreakTitle: 'Protect Break Quality (Wakeful Rest)',
+          guidanceBreakBody: 'Walk, stretch, eyes off screens. Avoid scrolling social media — competing input causes retroactive interference and blocks memory consolidation.',
+          guidanceLunchTitle: 'Lunch Reset',
+          guidanceLunchBody: 'Step away completely, eat, hydrate, and let offline neural replay recharge executive function for the Afternoon Plateau.',
+          settingsHeadingDro: 'DrO Mode Settings',
+          settingsSubheadingDro: 'Customize your linear study ladder',
+          settingsHeadingMod: 'Modified Mode Settings',
+          settingsSubheadingMod: 'Customize session count, timing & break intervals',
+          modSettingsNote: 'Control the number of studying sessions (0–10 per phase), each session’s minutes, and restorative break durations:',
+          modPhasesEditorTitle: 'Study Sessions & Timing (min)',
+          modBreaksTitle: 'Break Intervals (min)',
+          phaseSkippedLabel: 'Skipped (0 sessions)',
+          sessionsUnit: (n) => (n === 1 ? '1 session' : `${n} sessions`),
           presetsLabel: 'Quick Presets',
           startMin: 'Start (min)',
           endMin: 'End (min)',
           stepMin: 'Step (+min)',
           breakMin: 'Break (min)',
+          modRampBrk: 'Ramp Break (2–5m)',
+          modPostRampBrk: 'Post-Ramp (min)',
+          modMorningBrk: 'Morning Break (10–15m)',
+          modLunchBrk: 'Lunch Reset (45–60m)',
+          modAfternoonBrk: 'Afternoon Break (min)',
+          modTaperBrk: 'Taper Break (min)',
+          restoreModDefaults: 'Restore Default Schedule & Breaks',
           autoBreak: 'Auto-start break after session',
           autoNext: 'Auto-start next study session',
-          applySettings: 'Apply & Reset Ladder',
-          sessionDoneToast: (m) => `${m} min session complete!`,
+          applySettingsDro: 'Apply & Reset Ladder',
+          applySettingsMod: 'Apply Modified Settings',
+          sessionDoneToast: (m) => `${m} min block complete!`,
           breakDoneToast: (m) => `Break over — ready for ${m} min!`,
-          ladderCompleteToast: 'Congratulations! You finished the entire study ladder!',
-          settingsSavedToast: 'Settings applied and ladder updated.',
+          ladderCompleteToast: 'Congratulations! You finished the entire study protocol!',
+          settingsSavedToast: 'Settings saved.',
+          modScheduleUpdatedToast: 'Modified schedule & timings updated.',
           invalidSettingsToast: 'End minutes must be greater than or equal to Start minutes.',
-          jumpedToast: (m) => `Jumped to ${m} min session.`
+          emptyModToast: 'Add at least 1 study session across the phases.',
+          jumpedToast: (m) => `Jumped to ${m} min block.`,
+          skippedRampToast: (m) => `High-energy start — jumped straight to Block (${m} min)!`,
+          switchedModeToast: (name) => `Switched to ${name}.`
         },
         ar: {
-          titlePrefix: 'مؤقت التدرج',
-          desktopBadge: 'سطح المكتب',
-          subtitle: 'محطة السلم الدراسي التدريجي',
+          titleDroPrefix: 'مؤقت التدرج',
+          titleMod: 'الوضع المعدل',
+          droMode: 'وضع DrO',
+          modMode: 'الوضع المعدل',
+          subtitleDro: 'سلم د. أسامة الخطي (٨←٣٠)',
+          subtitleMod: 'تدرج ← ذروة ← تهدئة',
           langBtn: 'EN',
           soundOn: 'الصوت مفعل',
           soundOff: 'صامت',
           settingsBtn: 'الإعدادات',
+          popupBtn: 'نافذة عائمة',
+          popupCloseBtn: 'إغلاق العائمة',
+          popupOpenedToast: 'تم فتح المؤقت العائم.',
+          popupBlockedToast: 'المتصفح منع النافذة المنبثقة — اسمح بالـ Pop-ups لهذا الموقع.',
           focusPhase: 'جلسة دراسة',
           breakPhase: 'استراحة قصيرة',
-          donePhase: 'اكتمل السلم!',
+          restorativeBreakPhase: 'استراحة استشفاء',
+          lunchBreakPhase: 'استراحة الغداء',
+          donePhase: 'اكتمل اليوم بنجاح!',
           sessionOf: (cur, total) => `الجلسة ${cur} من ${total}`,
+          blockOf: (cur, total) => `البلوك ${cur} من ${total}`,
           rungLabel: (m) => `جلسة ${m} دقيقة`,
+          blockLabel: (m) => `بلوك ${m} دقيقة`,
           breakRungLabel: (m) => `استراحة ${m} دقيقة`,
+          lunchRungLabel: (m) => `استراحة غداء ${m} دقيقة`,
           nextRung: (m) => `التالية: ${m} دقيقة`,
-          finalRung: 'الجلسة الأخيرة في السلم!',
-          allDoneHint: 'أحسنت — أنهيت السلم بالكامل',
-          topicLabel: 'موضوع الجلسة الحالية',
-          topicPlaceholder: 'مثال: USMLE — أمراض القلب',
+          nextModHint: (brk, nextM, isLunch) =>
+            brk > 0
+              ? `${isLunch ? 'غداء' : 'استراحة'}: ${brk} د • التالي: ${nextM} د`
+              : `التالي: ${nextM} دقيقة`,
+          finalRung: 'آخر جلسة في اليوم!',
+          allDoneHint: 'أحسنت — أنهيت جدول اليوم بالكامل',
+          topicLabelDro: 'موضوع الجلسة الحالية',
+          topicPlaceholderDro: 'مثال: USMLE — أمراض القلب',
+          topicLabelMod: 'الهدف الإنتاجي المحدد للبلوك',
+          targetTag: (n) => `هدف بلوك #${n}`,
+          targetPlaceholders: {
+            ramp: 'مثال: إنهاء 80 بطاقة فلاش كارد + مراجعة أخطاء الأمس',
+            morning: 'مثال: حل وتحليل 40 سؤال QBank بوقت الامتحان (قلب)',
+            afternoon: 'مثال: تلخيص أخطاء 20 سؤالاً في ملاحظات نشطة',
+            taper: 'مثال: مشاهدة فيديوهين للمراجعة وصنع 15 بطاقة جديدة'
+          },
           start: 'ابدأ',
           pause: 'إيقاف مؤقت',
           resume: 'استئناف',
           restart: 'إعادة',
           restartLadder: 'إعادة السلم',
+          restartProtocol: 'إعادة اليوم',
+          skipRampBtn: '⚡ تخطي الإحماء',
           scPlay: 'تشغيل/إيقاف',
           scReset: 'إعادة',
           scNext: 'التالي',
           scMute: 'كتم',
-          dailyProgress: 'تقدم السلم اليومي',
-          etaHint: (count, totalMin) => `${count} جلسة • إجمالي ${totalMin} دقيقة`,
+          dailyProgressDro: 'تقدم السلم اليومي',
+          dailyProgressMod: 'تقدم الوضع المعدل',
+          etaHintDro: (count, totalMin) => `${count} جلسة • إجمالي ${totalMin} دقيقة`,
+          etaHintMod: (count, totalMin, breaks) => `${count} بلوك • ${totalMin} دقيقة صافي • ${breaks} استراحات`,
           studied: 'تمت دراسته',
-          fullLadder: 'إجمالي السلم',
+          fullLadder: 'الهدف الكامل',
           remaining: 'المتبقي',
           completed: 'المكتمل',
-          ladderHeading: (s, e) => `سلم الجلسات (${s} ← ${e} دقيقة)`,
-          ladderSubheading: 'اضغط على أي جلسة للانتقال إليها مباشرة',
-          formulaTitle: 'الاستراتيجية:',
-          formulaDesc: (s, e, count, totalStr) =>
+          ladderHeadingDro: (s, e) => `سلم وضع DrO (${s} ← ${e} دقيقة)`,
+          ladderSubheadingDro: 'اضغط على أي جلسة للانتقال إليها مباشرة',
+          ladderHeadingMod: (totalStr) => `خريطة التدرج ← الذروة ← التهدئة (${totalStr} صافي)`,
+          ladderSubheadingMod: 'اضغط على أي بلوك • خصّص عدد الجلسات ومددها من الإعدادات',
+          formulaTitleDro: 'استراتيجية DrO:',
+          formulaDescDro: (s, e, count, totalStr) =>
             `ابدأ بـ ${s} دقائق لكسر حاجز التسويف ثم أضف دقيقة لكل جلسة. عند الوصول إلى ${e} دقيقة تكون أنهيت ${count} جلسة (${totalStr}).`,
-          settingsHeading: 'إعدادات السلم',
-          settingsSubheading: 'خصص التدرج الزمني حسب جدولك',
+          formulaTitleMod: 'نصيحة أيام النشاط العالي:',
+          formulaDescMod:
+            'في الأيام التي تشعر فيها بحماس كامل بلا مقاومة، تخطَّ المرحلة الأولى وابدأ مباشرة ببلوك الذروة، واحتفظ بالإحماء لأيام الكسل أو الإرهاق.',
+          phases: {
+            ramp: {
+              name: 'المرحلة 1 • الإحماء (كسر الخمول)',
+              short: 'الإحماء',
+              tasks: 'بطاقات الفلاش كارد اليومية، مراجعة أخطاء الأمس',
+              breakDesc: (b) => `${b.ramp} د بين الجلسات • ${b.postRamp} د بعدها`
+            },
+            morning: {
+              name: 'المرحلة 2 • ذروة الصباح (أعلى تركيز)',
+              short: 'ذروة الصباح',
+              tasks: 'بلوكات أسئلة QBank موقّتة (تحمل الامتحان)، تحليل الأخطاء العميق، أصعب المواضيع',
+              breakDesc: (b) => `${b.morning} د بين البلوكات • ${b.lunch} د استراحة غداء`
+            },
+            afternoon: {
+              name: 'المرحلة 3 • ذروة الظهيرة (عمل مستدام)',
+              short: 'ذروة الظهيرة',
+              tasks: 'استكمال مراجعة QBank، صياغة الملاحظات النشطة',
+              breakDesc: (b) => `${b.afternoon} د بين البلوكات`
+            },
+            taper: {
+              name: 'المرحلة 4 • التهدئة (مراعاة الإجهاد)',
+              short: 'التهدئة',
+              tasks: 'فيديوهات مراجعة مركّزة، إنشاء بطاقات جديدة، مراجعة خفيفة',
+              breakDesc: (b) => `${b.taper} د بين البلوكات`
+            }
+          },
+          guidanceTaskTitle: 'أنسب المهام المعرفية لهذه المرحلة',
+          guidanceBreakTitle: 'احمِ جودة الاستراحة (الراحة اليقظة)',
+          guidanceBreakBody: 'تحرّك، تمدّد، وأرح عينيك بعيدًا عن الشاشات. تجنّب تصفح السوشيال ميديا لأنه يسبب تداخلًا رجعيًا ويعيق ترسيخ الذاكرة.',
+          guidanceLunchTitle: 'استراحة الغداء',
+          guidanceLunchBody: 'ابتعد تمامًا عن الدراسة، تناول وجبتك واشرب الماء لتسمح للدماغ بتجديد الوظائف التنفيذية قبل ذروة الظهيرة.',
+          settingsHeadingDro: 'إعدادات وضع DrO',
+          settingsSubheadingDro: 'خصص السلم الدراسي الخطي',
+          settingsHeadingMod: 'إعدادات الوضع المعدل',
+          settingsSubheadingMod: 'تحكم في عدد الجلسات ومدتها والاستراحات',
+          modSettingsNote: 'تحكم في عدد جلسات الدراسة (0–10 لكل مرحلة) ومدة كل جلسة بالدقائق ومدد الاستراحات أدناه:',
+          modPhasesEditorTitle: 'جلسات الدراسة والتوقيت (دقيقة)',
+          modBreaksTitle: 'مدد الاستراحات (دقيقة)',
+          phaseSkippedLabel: 'متخطاة (0 جلسات)',
+          sessionsUnit: (n) => `${n} جلسة`,
           presetsLabel: 'قوالب سريعة',
           startMin: 'البداية (دقيقة)',
           endMin: 'النهاية (دقيقة)',
           stepMin: 'الزيادة (+دقيقة)',
           breakMin: 'الاستراحة (دقيقة)',
+          modRampBrk: 'استراحة الإحماء (2–5 د)',
+          modPostRampBrk: 'بعد الإحماء (دقيقة)',
+          modMorningBrk: 'استراحة الصباح (10–15 د)',
+          modLunchBrk: 'استراحة الغداء (45–60 د)',
+          modAfternoonBrk: 'استراحة الظهيرة (دقيقة)',
+          modTaperBrk: 'استراحة التهدئة (دقيقة)',
+          restoreModDefaults: 'استعادة الجدول والاستراحات الافتراضية',
           autoBreak: 'بدء الاستراحة تلقائيًا بعد الجلسة',
           autoNext: 'بدء الجلسة التالية تلقائيًا',
-          applySettings: 'حفظ وإعادة ضبط السلم',
-          sessionDoneToast: (m) => `أنهيت جلسة ${m} دقيقة بنجاح!`,
-          breakDoneToast: (m) => `انتهت الاستراحة — مستعد لجلسة ${m} دقيقة!`,
-          ladderCompleteToast: 'مبارك! أنهيت سلم الدراسة بالكامل!',
-          settingsSavedToast: 'تم تطبيق الإعدادات وتحديث السلم.',
+          applySettingsDro: 'حفظ وإعادة ضبط السلم',
+          applySettingsMod: 'حفظ إعدادات الوضع المعدل',
+          sessionDoneToast: (m) => `أنهيت بلوك ${m} دقيقة بنجاح!`,
+          breakDoneToast: (m) => `انتهت الاستراحة — مستعد لـ ${m} دقيقة!`,
+          ladderCompleteToast: 'مبارك! أنهيت جدول الدراسة بالكامل!',
+          settingsSavedToast: 'تم حفظ الإعدادات بنجاح.',
+          modScheduleUpdatedToast: 'تم تحديث جدول وتوقيت الوضع المعدل.',
           invalidSettingsToast: 'يجب أن تكون مدة النهاية أكبر من أو تساوي مدة البداية.',
-          jumpedToast: (m) => `تم الانتقال إلى جلسة ${m} دقيقة.`
+          emptyModToast: 'أضف جلسة دراسة واحدة على الأقل في أي مرحلة.',
+          jumpedToast: (m) => `تم الانتقال إلى جلسة ${m} دقيقة.`,
+          skippedRampToast: (m) => `بداية عالية الطاقة — تم الانتقال مباشرة إلى بلوك (${m} دقيقة)!`,
+          switchedModeToast: (name) => `تم التبديل إلى ${name}.`
         }
       };
 
@@ -461,50 +852,170 @@
         return rungs.length ? rungs : [startMin];
       }
 
-      let state = {
-        lang: 'en',
-        startMin: 8,
-        endMin: 30,
-        stepMin: 1,
-        breakMin: 2,
-        autoBreak: true,
-        autoNext: false,
-        soundEnabled: true,
-        demoSpeed: false,
-        topic: '',
-        currentIndex: 0,
-        phase: 'study',
-        remainingSec: 8 * 60,
-        totalPhaseSec: 8 * 60,
-        completedIndices: [],
-        running: false
-      };
+      function createDefaultState() {
+        return {
+          mode: 'dro',
+          lang: 'en',
+          soundEnabled: true,
+          demoSpeed: false,
+          dro: {
+            startMin: 8,
+            endMin: 30,
+            stepMin: 1,
+            breakMin: 2,
+            autoBreak: true,
+            autoNext: false,
+            topic: '',
+            currentIndex: 0,
+            phase: 'study',
+            remainingSec: 8 * 60,
+            totalPhaseSec: 8 * 60,
+            completedIndices: []
+          },
+          modified: {
+            phases: cloneDefaultPhases(),
+            breaks: { ...DEFAULT_MOD_BREAKS },
+            autoBreak: true,
+            autoNext: false,
+            targets: {},
+            currentIndex: 0,
+            phase: 'study',
+            remainingSec: 10 * 60,
+            totalPhaseSec: 10 * 60,
+            completedIndices: []
+          }
+        };
+      }
 
+      let state = createDefaultState();
+      let draftModPhases = cloneDefaultPhases();
+      let isRunning = false;
       let timerInterval = null;
+      let timerWorker = null;
+      let runStartWallMs = 0;
+      let runStartRemainingSec = 0;
+      let popupWin = null;
       let toastTimeout = null;
       let audioCtx = null;
+
+      function initTimerWorker() {
+        if (timerWorker || typeof Worker === 'undefined' || typeof Blob === 'undefined') return;
+        try {
+          const code = `
+            let id = null;
+            self.onmessage = function(e) {
+              if (e.data === 'start') {
+                if (id) clearInterval(id);
+                id = setInterval(function() { self.postMessage('tick'); }, 250);
+              } else if (e.data === 'stop') {
+                if (id) { clearInterval(id); id = null; }
+              }
+            };
+          `;
+          const blob = new Blob([code], { type: 'application/javascript' });
+          const url = URL.createObjectURL(blob);
+          timerWorker = new Worker(url);
+          URL.revokeObjectURL(url);
+          timerWorker.onmessage = function () {
+            syncRunningClock();
+          };
+        } catch (_) {
+          timerWorker = null;
+        }
+      }
+
+      function activeStore() {
+        return state.mode === 'modified' ? state.modified : state.dro;
+      }
+
+      function getModifiedBlocks() {
+        return buildModifiedBlocksFromPhases(state.modified.phases);
+      }
+
+      function getRungs() {
+        if (state.mode === 'modified') {
+          return getModifiedBlocks().map((b) => b.duration);
+        }
+        return buildLadder(state.dro.startMin, state.dro.endMin, state.dro.stepMin);
+      }
+
+      function getBreakMinutesAfter(idx) {
+        if (state.mode === 'modified') {
+          const blocks = getModifiedBlocks();
+          const blk = blocks[idx];
+          if (!blk || !blk.breakKey) return 0;
+          return Math.max(0, Number(state.modified.breaks[blk.breakKey] ?? 0));
+        }
+        return Math.max(0, Number(state.dro.breakMin ?? 0));
+      }
+
+      function isLunchBreakAt(idx) {
+        if (state.mode !== 'modified') return false;
+        const blocks = getModifiedBlocks();
+        return blocks[idx]?.breakKey === 'lunch';
+      }
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const saved = JSON.parse(raw);
-          if (saved && typeof saved === 'object') {
-            state = { ...state, ...saved, running: false };
-            const rungs = getRungs();
-            if (state.currentIndex >= rungs.length) state.currentIndex = 0;
+          if (raw) {
+            const saved = JSON.parse(raw);
+            if (saved && typeof saved === 'object') {
+              const def = createDefaultState();
+              state = {
+                ...def,
+                ...saved,
+                dro: { ...def.dro, ...(saved.dro || {}) },
+                modified: {
+                  ...def.modified,
+                  ...(saved.modified || {}),
+                  phases: sanitizePhases(saved.modified?.phases),
+                  breaks: { ...DEFAULT_MOD_BREAKS, ...(saved.modified?.breaks || {}) },
+                  targets: { ...(saved.modified?.targets || {}) }
+                }
+              };
+            }
+          } else {
+            const legacy = localStorage.getItem(LEGACY_KEY);
+            if (legacy) {
+              const s = JSON.parse(legacy);
+              if (s && typeof s === 'object') {
+                state.lang = s.lang || 'en';
+                state.soundEnabled = s.soundEnabled ?? true;
+                state.demoSpeed = s.demoSpeed ?? false;
+                state.dro = {
+                  ...state.dro,
+                  startMin: s.startMin ?? 8,
+                  endMin: s.endMin ?? 30,
+                  stepMin: s.stepMin ?? 1,
+                  breakMin: s.breakMin ?? 2,
+                  autoBreak: s.autoBreak ?? true,
+                  autoNext: s.autoNext ?? false,
+                  topic: s.topic || '',
+                  currentIndex: s.currentIndex ?? 0,
+                  phase: s.phase || 'study',
+                  remainingSec: s.remainingSec ?? 8 * 60,
+                  totalPhaseSec: s.totalPhaseSec ?? 8 * 60,
+                  completedIndices: Array.isArray(s.completedIndices) ? s.completedIndices : []
+                };
+              }
+            }
+          }
+          const droRungs = buildLadder(state.dro.startMin, state.dro.endMin, state.dro.stepMin);
+          if (state.dro.currentIndex >= droRungs.length) state.dro.currentIndex = 0;
+          const modBlocks = getModifiedBlocks();
+          if (state.modified.currentIndex >= modBlocks.length) {
+            state.modified.currentIndex = 0;
+            state.modified.remainingSec = modBlocks[0].duration * 60;
+            state.modified.totalPhaseSec = state.modified.remainingSec;
           }
         } catch (_) {}
       }
 
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, running: false }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (_) {}
-      }
-
-      function getRungs() {
-        return buildLadder(state.startMin, state.endMin, state.stepMin);
       }
 
       function formatClock(sec) {
@@ -561,47 +1072,74 @@
         }, 3200);
       }
 
+      function syncRunningClock() {
+        if (!isRunning) return;
+        const store = activeStore();
+        const mult = state.demoSpeed ? 60 : 1;
+        const elapsedSimSec = ((Date.now() - runStartWallMs) / 1000) * mult;
+        const computedRem = Math.ceil(runStartRemainingSec - elapsedSimSec);
+        if (computedRem <= 0) {
+          store.remainingSec = 0;
+          handlePhaseComplete();
+        } else if (computedRem !== store.remainingSec) {
+          store.remainingSec = computedRem;
+          renderTimerOnly();
+        }
+      }
+
       function stopInterval() {
+        if (isRunning) {
+          const store = activeStore();
+          const mult = state.demoSpeed ? 60 : 1;
+          const elapsedSimSec = ((Date.now() - runStartWallMs) / 1000) * mult;
+          store.remainingSec = Math.max(0, Math.ceil(runStartRemainingSec - elapsedSimSec));
+        }
+        if (timerWorker) {
+          try { timerWorker.postMessage('stop'); } catch (_) {}
+        }
         if (timerInterval) {
           clearInterval(timerInterval);
           timerInterval = null;
         }
-        state.running = false;
+        isRunning = false;
       }
 
       function startInterval() {
         stopInterval();
-        if (state.phase === 'complete') {
+        const cur = activeStore();
+        if (cur.phase === 'complete') {
           restartLadder();
         }
-        state.running = true;
-        const tickMs = state.demoSpeed ? 16 : 1000;
-        timerInterval = setInterval(() => {
-          state.remainingSec -= 1;
-          if (state.remainingSec <= 0) {
-            handlePhaseComplete();
-          } else {
-            renderTimerOnly();
-          }
-        }, tickMs);
+        const store = activeStore();
+        isRunning = true;
+        runStartWallMs = Date.now();
+        runStartRemainingSec = store.remainingSec;
+
+        initTimerWorker();
+        if (timerWorker) {
+          try { timerWorker.postMessage('start'); } catch (_) {}
+        }
+        const fallbackMs = state.demoSpeed ? 50 : 250;
+        timerInterval = setInterval(syncRunningClock, fallbackMs);
         render();
       }
 
       function handlePhaseComplete() {
         stopInterval();
+        const store = activeStore();
         const rungs = getRungs();
         const t = I18N[state.lang];
 
-        if (state.phase === 'study') {
-          if (!state.completedIndices.includes(state.currentIndex)) {
-            state.completedIndices.push(state.currentIndex);
+        if (store.phase === 'study') {
+          if (!store.completedIndices.includes(store.currentIndex)) {
+            store.completedIndices.push(store.currentIndex);
           }
-          const finishedMin = rungs[state.currentIndex];
+          const finishedMin = rungs[store.currentIndex];
 
-          if (state.currentIndex >= rungs.length - 1) {
-            state.phase = 'complete';
-            state.remainingSec = 0;
-            state.totalPhaseSec = 1;
+          if (store.currentIndex >= rungs.length - 1) {
+            store.phase = 'complete';
+            store.remainingSec = 0;
+            store.totalPhaseSec = 1;
             playChime('complete');
             showToast(t.ladderCompleteToast);
             saveState();
@@ -612,74 +1150,680 @@
           playChime('session');
           showToast(t.sessionDoneToast(finishedMin));
 
-          if (state.breakMin > 0) {
-            state.phase = 'break';
-            state.remainingSec = state.breakMin * 60;
-            state.totalPhaseSec = state.breakMin * 60;
+          const brkMin = getBreakMinutesAfter(store.currentIndex);
+          if (brkMin > 0) {
+            store.phase = 'break';
+            store.remainingSec = brkMin * 60;
+            store.totalPhaseSec = brkMin * 60;
             saveState();
             render();
-            if (state.autoBreak) startInterval();
+            if (store.autoBreak) startInterval();
           } else {
-            state.currentIndex += 1;
-            state.phase = 'study';
-            state.remainingSec = rungs[state.currentIndex] * 60;
-            state.totalPhaseSec = state.remainingSec;
+            store.currentIndex += 1;
+            store.phase = 'study';
+            store.remainingSec = rungs[store.currentIndex] * 60;
+            store.totalPhaseSec = store.remainingSec;
             saveState();
             render();
-            if (state.autoNext) startInterval();
+            if (store.autoNext) startInterval();
           }
-        } else if (state.phase === 'break') {
-          state.currentIndex = Math.min(rungs.length - 1, state.currentIndex + 1);
-          state.phase = 'study';
-          state.remainingSec = rungs[state.currentIndex] * 60;
-          state.totalPhaseSec = state.remainingSec;
+        } else if (store.phase === 'break') {
+          store.currentIndex = Math.min(rungs.length - 1, store.currentIndex + 1);
+          store.phase = 'study';
+          store.remainingSec = rungs[store.currentIndex] * 60;
+          store.totalPhaseSec = store.remainingSec;
           playChime('session');
-          showToast(t.breakDoneToast(rungs[state.currentIndex]));
+          showToast(t.breakDoneToast(rungs[store.currentIndex]));
           saveState();
           render();
-          if (state.autoNext) startInterval();
+          if (store.autoNext) startInterval();
         }
       }
 
       function restartLadder() {
         stopInterval();
+        const store = activeStore();
         const rungs = getRungs();
-        state.currentIndex = 0;
-        state.phase = 'study';
-        state.completedIndices = [];
-        state.remainingSec = rungs[0] * 60;
-        state.totalPhaseSec = rungs[0] * 60;
+        store.currentIndex = 0;
+        store.phase = 'study';
+        store.completedIndices = [];
+        store.remainingSec = rungs[0] * 60;
+        store.totalPhaseSec = rungs[0] * 60;
         saveState();
         render();
       }
 
-      function jumpToRung(idx) {
+      function jumpToRung(idx, customToast) {
         stopInterval();
+        const store = activeStore();
         const rungs = getRungs();
-        state.currentIndex = idx;
-        state.phase = 'study';
-        state.remainingSec = rungs[idx] * 60;
-        state.totalPhaseSec = rungs[idx] * 60;
+        const safeIdx = Math.max(0, Math.min(rungs.length - 1, idx));
+        store.currentIndex = safeIdx;
+        store.phase = 'study';
+        store.remainingSec = rungs[safeIdx] * 60;
+        store.totalPhaseSec = rungs[safeIdx] * 60;
         saveState();
         render();
-        showToast(I18N[state.lang].jumpedToast(rungs[idx]));
+        showToast(customToast || I18N[state.lang].jumpedToast(rungs[safeIdx]));
+      }
+
+      function switchMode(newMode) {
+        if (state.mode === newMode) return;
+        stopInterval();
+        state.mode = newMode;
+        saveState();
+        render();
+        const t = I18N[state.lang];
+        showToast(t.switchedModeToast(newMode === 'modified' ? t.modMode : t.droMode));
+      }
+
+      function getCurrentPhaseVisuals() {
+        const t = I18N[state.lang];
+        const isMod = state.mode === 'modified';
+        const store = activeStore();
+        const modBlocks = isMod ? getModifiedBlocks() : [];
+        const curModBlock = isMod ? modBlocks[store.currentIndex] : null;
+        const curLunch = isLunchBreakAt(store.currentIndex);
+
+        if (store.phase === 'break') {
+          if (curLunch) {
+            return { label: t.lunchBreakPhase, color: '#f59e0b', soft: 'rgba(245, 158, 11, 0.16)', border: 'rgba(245, 158, 11, 0.42)' };
+          }
+          return { label: isMod ? t.restorativeBreakPhase : t.breakPhase, color: '#38bdf8', soft: 'rgba(56, 189, 248, 0.16)', border: 'rgba(56, 189, 248, 0.42)' };
+        }
+        if (store.phase === 'complete') {
+          return { label: t.donePhase, color: '#f59e0b', soft: 'rgba(245, 158, 11, 0.16)', border: 'rgba(245, 158, 11, 0.42)' };
+        }
+        if (isMod && curModBlock) {
+          const map = {
+            ramp: { soft: 'rgba(52, 211, 153, 0.16)', border: 'rgba(52, 211, 153, 0.42)' },
+            morning: { soft: 'rgba(129, 140, 248, 0.18)', border: 'rgba(129, 140, 248, 0.45)' },
+            afternoon: { soft: 'rgba(56, 189, 248, 0.16)', border: 'rgba(56, 189, 248, 0.42)' },
+            taper: { soft: 'rgba(251, 191, 36, 0.16)', border: 'rgba(251, 191, 36, 0.42)' }
+          }[curModBlock.phaseId] || { soft: 'rgba(129, 140, 248, 0.18)', border: 'rgba(129, 140, 248, 0.45)' };
+          return { label: t.phases[curModBlock.phaseId].short, color: curModBlock.color, ...map };
+        }
+        return { label: t.focusPhase, color: '#10b981', soft: 'rgba(16, 185, 129, 0.16)', border: 'rgba(16, 185, 129, 0.42)' };
+      }
+
+      function syncPopupWindow() {
+        if (!popupWin || popupWin.closed) {
+          if (popupWin) {
+            popupWin = null;
+            updatePopupBtnStyle();
+          }
+          return;
+        }
+        try {
+          const doc = popupWin.document;
+          const t = I18N[state.lang];
+          const isMod = state.mode === 'modified';
+          const store = activeStore();
+          const rungs = getRungs();
+          const clock = formatClock(store.remainingSec);
+          const vis = getCurrentPhaseVisuals();
+          const denom = Math.max(1, store.totalPhaseSec);
+          const ratio = Math.min(1, Math.max(0, store.remainingSec / denom));
+          const curLunch = isLunchBreakAt(store.currentIndex);
+
+          doc.documentElement.lang = state.lang;
+          doc.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+          doc.title = `${clock} — ${isMod ? 'StepUp Modified' : 'StepUp'}`;
+
+          const root = doc.getElementById('pRoot');
+          const elClock = doc.getElementById('pClock');
+          if (!root || !elClock) return;
+
+          root.style.setProperty('--accent', vis.color);
+          root.style.setProperty('--accent-soft', vis.soft);
+          root.style.setProperty('--accent-border', vis.border);
+          root.classList.toggle('is-running', isRunning);
+
+          doc.getElementById('pPhaseText').textContent = vis.label;
+          doc.getElementById('pCount').textContent = isMod
+            ? t.blockOf(store.currentIndex + 1, rungs.length)
+            : t.sessionOf(store.currentIndex + 1, rungs.length);
+
+          elClock.textContent = clock;
+
+          const topicText = (isMod
+            ? (state.modified.targets[store.currentIndex] || '')
+            : (state.dro.topic || '')
+          ).trim();
+          let subText = topicText;
+          if (!subText) {
+            if (store.phase === 'complete') {
+              subText = t.allDoneHint;
+            } else if (store.currentIndex < rungs.length - 1) {
+              if (isMod) {
+                const brk = getBreakMinutesAfter(store.currentIndex);
+                subText = store.phase === 'break'
+                  ? t.nextRung(rungs[store.currentIndex + 1])
+                  : t.nextModHint(brk, rungs[store.currentIndex + 1], curLunch);
+              } else {
+                subText = t.nextRung(rungs[store.currentIndex + 1]);
+              }
+            } else {
+              subText = t.finalRung;
+            }
+          }
+          const elSub = doc.getElementById('pSub');
+          elSub.textContent = subText;
+          elSub.classList.toggle('is-topic', Boolean(topicText));
+
+          doc.getElementById('pBar').style.width = `${Math.round(ratio * 100)}%`;
+
+          const btnStart = doc.getElementById('pStart');
+          const lblStart = doc.getElementById('pStartText');
+          const icoPlay = doc.getElementById('pPlayIcon');
+          const icoPause = doc.getElementById('pPauseIcon');
+          lblStart.textContent = isRunning
+            ? t.pause
+            : (store.phase === 'complete'
+              ? t.restart
+              : (store.remainingSec < store.totalPhaseSec ? t.resume : t.start));
+          icoPlay.style.display = isRunning ? 'none' : 'block';
+          icoPause.style.display = isRunning ? 'block' : 'none';
+          btnStart.style.background = isMod
+            ? 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)'
+            : 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+          btnStart.style.color = isMod ? '#ffffff' : '#022c22';
+          btnStart.style.boxShadow = isMod
+            ? '0 6px 18px -4px rgba(99, 102, 241, 0.55)'
+            : '0 6px 18px -4px rgba(16, 185, 129, 0.45)';
+
+          doc.getElementById('pSoundOn').style.display = state.soundEnabled ? 'block' : 'none';
+          doc.getElementById('pSoundOff').style.display = state.soundEnabled ? 'none' : 'block';
+          doc.getElementById('pMute').classList.toggle('is-muted', !state.soundEnabled);
+          doc.getElementById('pMute').title = t.scMute;
+          doc.getElementById('pReset').title = t.scReset;
+          doc.getElementById('pNext').title = t.scNext;
+        } catch (_) {}
+      }
+
+      function updatePopupBtnStyle() {
+        const btn = document.getElementById('popupBtn');
+        const lbl = document.getElementById('popupBtnLabel');
+        if (!btn || !lbl) return;
+        const t = I18N[state.lang];
+        const open = Boolean(popupWin && !popupWin.closed);
+        lbl.textContent = open ? t.popupCloseBtn : t.popupBtn;
+        btn.className = open
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold border border-cyan-400/50 bg-cyan-500/20 text-cyan-300 flex items-center gap-1.5 transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-800/80 text-slate-200 hover:bg-slate-800 flex items-center gap-1.5 transition';
+      }
+
+      function mountPopupDom(win) {
+        const doc = win.document;
+        doc.documentElement.lang = state.lang;
+        doc.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        doc.title = 'StepUp Mini Timer';
+
+        // Clear any existing nodes cleanly without calling doc.open()/doc.write()
+        // (calling doc.write() inside Document Picture-in-Picture breaks viewport scaling)
+        doc.head.innerHTML = '';
+        doc.body.innerHTML = '';
+
+        const metaCharset = doc.createElement('meta');
+        metaCharset.setAttribute('charset', 'UTF-8');
+        doc.head.appendChild(metaCharset);
+
+        const metaViewport = doc.createElement('meta');
+        metaViewport.name = 'viewport';
+        metaViewport.content = 'width=device-width, initial-scale=1.0';
+        doc.head.appendChild(metaViewport);
+
+        const fontLink = doc.createElement('link');
+        fontLink.rel = 'stylesheet';
+        fontLink.href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@500;600;700;800&display=swap';
+        doc.head.appendChild(fontLink);
+
+        const style = doc.createElement('style');
+        style.textContent = `
+          *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+          html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #070c18;
+            color: #f8fafc;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+          }
+          html[dir="rtl"] body {
+            font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+          }
+          .shell {
+            --accent: #10b981;
+            --accent-soft: rgba(16, 185, 129, 0.16);
+            --accent-border: rgba(16, 185, 129, 0.42);
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(10px, 3.8vh, 18px) clamp(12px, 4.2vw, 20px);
+            background:
+              radial-gradient(ellipse 85% 60% at 50% 0%, var(--accent-soft), transparent 72%),
+              linear-gradient(180deg, #0d1527 0%, #070c18 100%);
+          }
+          .shell::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--accent);
+            box-shadow: 0 0 14px var(--accent);
+          }
+          .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+          }
+          .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: clamp(11px, 3.4vw, 13px);
+            font-weight: 700;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 58%;
+          }
+          .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+            flex-shrink: 0;
+          }
+          .shell.is-running .dot {
+            animation: stepupPulse 1.6s ease-in-out infinite;
+          }
+          @keyframes stepupPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.82); }
+          }
+          .top-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+          }
+          .count {
+            font-size: clamp(11px, 3.2vw, 12.5px);
+            font-weight: 700;
+            color: #cbd5e1;
+            background: rgba(30, 41, 59, 0.78);
+            border: 1px solid rgba(71, 85, 105, 0.55);
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+          }
+          .icon-mini {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            border: 1px solid rgba(71, 85, 105, 0.55);
+            background: rgba(30, 41, 59, 0.78);
+            color: #34d399;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease;
+          }
+          .icon-mini:hover { background: rgba(51, 65, 85, 0.9); }
+          .icon-mini.is-muted { color: #64748b; }
+          .center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(4px, 1.8vh, 8px);
+            min-height: 0;
+            padding: 2px 0;
+          }
+          .clock {
+            font-size: clamp(42px, 21vmin, 86px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+          }
+          .sub {
+            font-size: clamp(11px, 3.4vw, 13px);
+            font-weight: 600;
+            color: #94a3b8;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+            padding: 0 6px;
+          }
+          .sub.is-topic {
+            color: #e2e8f0;
+          }
+          .track {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(51, 65, 85, 0.55);
+            overflow: hidden;
+            margin-top: 2px;
+          }
+          .bar {
+            height: 100%;
+            width: 100%;
+            border-radius: 999px;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+            transition: width 0.25s linear, background 0.25s ease;
+          }
+          .controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-top: 6px;
+          }
+          .btn {
+            border: none;
+            border-radius: 13px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+          }
+          .btn:hover { filter: brightness(1.08); }
+          .btn:active { transform: scale(0.96); }
+          .btn-sec {
+            width: clamp(38px, 12vw, 46px);
+            height: clamp(38px, 16vh, 44px);
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2e8f0;
+            border: 1px solid rgba(71, 85, 105, 0.65);
+            flex-shrink: 0;
+          }
+          .btn-sec:hover { background: rgba(51, 65, 85, 0.95); color: #ffffff; }
+          .btn-main {
+            flex: 1;
+            height: clamp(38px, 16vh, 44px);
+            font-size: clamp(13px, 4vw, 15px);
+            letter-spacing: 0.01em;
+          }
+          svg { display: block; flex-shrink: 0; }
+        `;
+        doc.head.appendChild(style);
+
+        doc.body.innerHTML = `
+          <div id="pRoot" class="shell">
+            <div class="top">
+              <span id="pPhase" class="badge">
+                <span class="dot"></span>
+                <span id="pPhaseText">Focus</span>
+              </span>
+              <div class="top-right">
+                <span id="pCount" class="count">1 / 23</span>
+                <button id="pMute" class="icon-mini" type="button" title="Mute">
+                  <svg id="pSoundOn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <svg id="pSoundOff" width="14" height="14" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="center">
+              <div id="pClock" class="clock">08:00</div>
+              <div id="pSub" class="sub">Next: 9 min</div>
+              <div class="track"><div id="pBar" class="bar"></div></div>
+            </div>
+
+            <div class="controls">
+              <button id="pReset" class="btn btn-sec" type="button" title="Reset">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+              </button>
+              <button id="pStart" class="btn btn-main" type="button">
+                <svg id="pPlayIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <svg id="pPauseIcon" width="16" height="16" style="display:none;" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                </svg>
+                <span id="pStartText">Start</span>
+              </button>
+              <button id="pNext" class="btn btn-sec" type="button" title="Next">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                  <line x1="19" y1="5" x2="19" y2="19"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+
+        doc.getElementById('pStart').addEventListener('click', () => toggleStartPause());
+        doc.getElementById('pReset').addEventListener('click', () => resetCurrentSession());
+        doc.getElementById('pNext').addEventListener('click', () => {
+          if (activeStore().phase === 'complete') restartLadder();
+          else handlePhaseComplete();
+        });
+        doc.getElementById('pMute').addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          saveState();
+          render();
+        });
+
+        doc.addEventListener('keydown', (e) => {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            toggleStartPause();
+          } else if (e.key === 'r' || e.key === 'R') {
+            resetCurrentSession();
+          } else if (e.key === 'n' || e.key === 'N') {
+            if (activeStore().phase === 'complete') restartLadder();
+            else handlePhaseComplete();
+          } else if (e.key === 'm' || e.key === 'M') {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            render();
+          }
+        });
+
+        win.addEventListener('pagehide', () => {
+          popupWin = null;
+          updatePopupBtnStyle();
+        });
+        win.addEventListener('unload', () => {
+          popupWin = null;
+          updatePopupBtnStyle();
+        });
+        syncPopupWindow();
+      }
+
+      async function togglePopupTimer() {
+        const t = I18N[state.lang];
+        if (popupWin && !popupWin.closed) {
+          try { popupWin.close(); } catch (_) {}
+          popupWin = null;
+          updatePopupBtnStyle();
+          return;
+        }
+        // Prefer Document Picture-in-Picture API (true always-on-top floating window in Chrome/Edge)
+        if ('documentPictureInPicture' in window) {
+          try {
+            const pipWin = await window.documentPictureInPicture.requestWindow({
+              width: 340,
+              height: 220
+            });
+            popupWin = pipWin;
+            mountPopupDom(pipWin);
+            updatePopupBtnStyle();
+            showToast(t.popupOpenedToast);
+            return;
+          } catch (_) {
+            // Fall through to standard pop-up window
+          }
+        }
+        // Standard pop-up window fallback (Firefox / Safari / others)
+        const w = window.open(
+          '',
+          'StepUpPopUpTimer',
+          'width=350,height=235,resizable=yes,menubar=no,toolbar=no,location=no,status=no'
+        );
+        if (!w) {
+          showToast(t.popupBlockedToast);
+          return;
+        }
+        popupWin = w;
+        mountPopupDom(w);
+        updatePopupBtnStyle();
+        showToast(t.popupOpenedToast);
       }
 
       function renderTimerOnly() {
-        const clock = formatClock(state.remainingSec);
+        const store = activeStore();
+        const clock = formatClock(store.remainingSec);
         document.getElementById('timeDisplay').textContent = clock;
-        document.title = `${clock} — StepUp ${state.startMin}→${state.endMin}`;
+        const suffix = state.mode === 'modified'
+          ? 'StepUp Modified'
+          : `StepUp ${state.dro.startMin}→${state.dro.endMin}`;
+        document.title = `${clock} — ${suffix}`;
         const ring = document.getElementById('progressRing');
-        const denom = Math.max(1, state.totalPhaseSec);
-        const ratio = Math.min(1, Math.max(0, state.remainingSec / denom));
+        const denom = Math.max(1, store.totalPhaseSec);
+        const ratio = Math.min(1, Math.max(0, store.remainingSec / denom));
         ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
+        syncPopupWindow();
+      }
+
+      function renderModPhasesEditor() {
+        const t = I18N[state.lang];
+        const container = document.getElementById('modPhasesEditor');
+        container.innerHTML = '';
+
+        MODIFIED_PHASE_META.forEach((meta) => {
+          const arr = draftModPhases[meta.id] || [];
+          const pInfo = t.phases[meta.id];
+          const phaseMin = arr.reduce((a, b) => a + (parseInt(b, 10) || 0), 0);
+
+          const box = document.createElement('div');
+          box.className = `rounded-2xl bg-slate-950/70 border ${meta.cardBorder} p-3 space-y-2.5`;
+
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-2';
+          top.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full ${meta.dotCls} shrink-0"></span>
+              <span class="text-xs font-bold text-white truncate">${pInfo.short}</span>
+              <span class="text-[11px] text-slate-400 tabular-nums">(${formatDuration(phaseMin)})</span>
+            </div>
+            <div class="inline-flex items-center gap-1.5 shrink-0">
+              <button type="button" data-phase-dec="${meta.id}"
+                class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm flex items-center justify-center transition disabled:opacity-35"
+                ${arr.length <= 0 ? 'disabled' : ''}>−</button>
+              <span class="min-w-[2.2rem] text-center text-xs font-extrabold text-slate-200 tabular-nums">${arr.length}</span>
+              <button type="button" data-phase-inc="${meta.id}"
+                class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm flex items-center justify-center transition disabled:opacity-35"
+                ${arr.length >= MAX_PHASE_SESSIONS ? 'disabled' : ''}>+</button>
+            </div>
+          `;
+          box.appendChild(top);
+
+          if (arr.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'text-[11px] text-slate-500 italic';
+            empty.textContent = t.phaseSkippedLabel;
+            box.appendChild(empty);
+          } else {
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-3 sm:grid-cols-5 gap-2';
+            arr.forEach((mins, sIdx) => {
+              const wrap = document.createElement('label');
+              wrap.className = 'block space-y-0.5';
+              wrap.innerHTML = `
+                <span class="block text-[10px] text-slate-400 font-medium text-center">#${sIdx + 1}</span>
+                <input type="number" min="1" max="180" value="${mins}"
+                  data-phase-id="${meta.id}" data-session-idx="${sIdx}"
+                  class="mod-session-input w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold text-center tabular-nums focus:outline-none focus:border-indigo-400" />
+              `;
+              grid.appendChild(wrap);
+            });
+            box.appendChild(grid);
+          }
+
+          container.appendChild(box);
+        });
+
+        updateSettingsPreview();
       }
 
       function updateSettingsPreview() {
+        const el = document.getElementById('settingsPreview');
+        if (state.mode === 'modified') {
+          const blocks = buildModifiedBlocksFromPhases(draftModPhases);
+          if (blocks.length === 0) {
+            el.className = 'rounded-xl bg-rose-950/60 border border-rose-500/40 px-3 py-2 text-xs text-rose-300 font-medium text-center';
+            el.textContent = I18N[state.lang].emptyModToast;
+            return;
+          }
+          const b = {
+            ramp: Math.max(0, parseInt(document.getElementById('inputModRampBrk').value, 10) || 0),
+            postRamp: Math.max(0, parseInt(document.getElementById('inputModPostRampBrk').value, 10) || 0),
+            morning: Math.max(0, parseInt(document.getElementById('inputModMorningBrk').value, 10) || 0),
+            lunch: Math.max(0, parseInt(document.getElementById('inputModLunchBrk').value, 10) || 0),
+            afternoon: Math.max(0, parseInt(document.getElementById('inputModAfternoonBrk').value, 10) || 0),
+            taper: Math.max(0, parseInt(document.getElementById('inputModTaperBrk').value, 10) || 0)
+          };
+          const totalStudyMin = blocks.reduce((sum, blk) => sum + blk.duration, 0);
+          let breakCount = 0;
+          let totalBreakMin = 0;
+          blocks.forEach((blk) => {
+            if (blk.breakKey) {
+              const m = b[blk.breakKey] || 0;
+              if (m > 0) {
+                breakCount += 1;
+                totalBreakMin += m;
+              }
+            }
+          });
+          el.className = 'rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-indigo-300 font-medium text-center';
+          el.textContent = state.lang === 'ar'
+            ? `${blocks.length} بلوك (${formatDuration(totalStudyMin)} دراسة) • ${breakCount} استراحة (${formatDuration(totalBreakMin)})`
+            : `${blocks.length} blocks (${formatDuration(totalStudyMin)} net study) • ${breakCount} breaks (${formatDuration(totalBreakMin)})`;
+          return;
+        }
         const s = Math.max(1, parseInt(document.getElementById('inputStartMin').value, 10) || 1);
         const e = Math.max(1, parseInt(document.getElementById('inputEndMin').value, 10) || 1);
         const step = Math.max(1, parseInt(document.getElementById('inputStepMin').value, 10) || 1);
-        const el = document.getElementById('settingsPreview');
         if (e < s) {
           el.textContent = I18N[state.lang].invalidSettingsToast;
           el.className = 'rounded-xl bg-rose-950/60 border border-rose-500/40 px-3 py-2 text-xs text-rose-300 font-medium text-center';
@@ -693,21 +1837,72 @@
           : `${rungs.length} sessions • ${formatDuration(totalMin)} total study time`;
       }
 
+      function populateSettingsInputs() {
+        const isMod = state.mode === 'modified';
+        const store = activeStore();
+        document.getElementById('droSettingsSection').classList.toggle('hidden', isMod);
+        document.getElementById('modSettingsSection').classList.toggle('hidden', !isMod);
+        if (isMod) {
+          draftModPhases = {
+            ramp: [...state.modified.phases.ramp],
+            morning: [...state.modified.phases.morning],
+            afternoon: [...state.modified.phases.afternoon],
+            taper: [...state.modified.phases.taper]
+          };
+          document.getElementById('inputModRampBrk').value = state.modified.breaks.ramp;
+          document.getElementById('inputModPostRampBrk').value = state.modified.breaks.postRamp;
+          document.getElementById('inputModMorningBrk').value = state.modified.breaks.morning;
+          document.getElementById('inputModLunchBrk').value = state.modified.breaks.lunch;
+          document.getElementById('inputModAfternoonBrk').value = state.modified.breaks.afternoon;
+          document.getElementById('inputModTaperBrk').value = state.modified.breaks.taper;
+          renderModPhasesEditor();
+        } else {
+          document.getElementById('inputStartMin').value = state.dro.startMin;
+          document.getElementById('inputEndMin').value = state.dro.endMin;
+          document.getElementById('inputStepMin').value = state.dro.stepMin;
+          document.getElementById('inputBreakMin').value = state.dro.breakMin;
+          updateSettingsPreview();
+        }
+        document.getElementById('inputAutoBreak').checked = store.autoBreak;
+        document.getElementById('inputAutoNext').checked = store.autoNext;
+      }
+
       function render() {
         const t = I18N[state.lang];
+        const isMod = state.mode === 'modified';
+        const store = activeStore();
+        const modBlocks = isMod ? getModifiedBlocks() : [];
         const rungs = getRungs();
-        const currentMin = rungs[state.currentIndex] || rungs[0];
+        const currentMin = rungs[store.currentIndex] || rungs[0];
         const totalLadderMin = rungs.reduce((a, b) => a + b, 0);
-        const completedMin = state.completedIndices.reduce((sum, idx) => sum + (rungs[idx] || 0), 0);
+        const completedMin = store.completedIndices.reduce((sum, idx) => sum + (rungs[idx] || 0), 0);
         const remainingMin = Math.max(0, totalLadderMin - completedMin);
         const pct = totalLadderMin > 0 ? Math.round((completedMin / totalLadderMin) * 100) : 0;
 
         document.documentElement.lang = state.lang;
         document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
 
-        document.getElementById('appTitle').textContent = `${t.titlePrefix} ${state.startMin}→${state.endMin}`;
-        document.getElementById('desktopBadge').textContent = t.desktopBadge;
-        document.getElementById('appSubtitle').textContent = t.subtitle;
+        // Header & Mode Switcher
+        document.getElementById('appTitle').textContent = isMod
+          ? t.titleMod
+          : `${t.titleDroPrefix} ${state.dro.startMin}→${state.dro.endMin}`;
+        document.getElementById('modeBadge').textContent = isMod ? t.modMode : t.droMode;
+        document.getElementById('modeBadge').className = isMod
+          ? 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40'
+          : 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        document.getElementById('appSubtitle').textContent = isMod ? t.subtitleMod : t.subtitleDro;
+        document.getElementById('logoBox').className = isMod
+          ? 'w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0'
+          : 'w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0';
+
+        document.getElementById('modeDroLabel').textContent = t.droMode;
+        document.getElementById('modeModLabel').textContent = t.modMode;
+        document.getElementById('modeDroBtn').className = !isMod
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 shadow'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
+        document.getElementById('modeModBtn').className = isMod
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-500 text-white shadow'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
         document.getElementById('langBtn').textContent = t.langBtn;
         document.getElementById('settingsBtnLabel').textContent = t.settingsBtn;
         document.getElementById('soundLabel').textContent = state.soundEnabled ? t.soundOn : t.soundOff;
@@ -721,44 +1916,107 @@
         document.getElementById('soundIconOn').classList.toggle('hidden', !state.soundEnabled);
         document.getElementById('soundIconOff').classList.toggle('hidden', state.soundEnabled);
 
+        // Phase Badge, Ring, and Contextual Guidance Banner
         const phaseBadge = document.getElementById('phaseBadge');
         const phaseDot = document.getElementById('phaseDot');
         const phaseLabel = document.getElementById('phaseLabel');
         const ring = document.getElementById('progressRing');
+        const guidanceBanner = document.getElementById('guidanceBanner');
+        const guidanceTitle = document.getElementById('guidanceTitle');
+        const guidanceBody = document.getElementById('guidanceBody');
+        const curModBlock = isMod ? modBlocks[store.currentIndex] : null;
+        const curLunch = isLunchBreakAt(store.currentIndex);
 
-        if (state.phase === 'break') {
-          phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
-          phaseDot.className = 'w-2 h-2 rounded-full bg-sky-400';
-          phaseLabel.textContent = t.breakPhase;
-          ring.setAttribute('stroke', '#38bdf8');
-          document.getElementById('currentRungLabel').textContent = t.breakRungLabel(state.breakMin);
-        } else if (state.phase === 'complete') {
+        if (store.phase === 'break') {
+          const brkMins = getBreakMinutesAfter(store.currentIndex);
+          if (curLunch) {
+            phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+            phaseDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+            phaseLabel.textContent = t.lunchBreakPhase;
+            ring.setAttribute('stroke', '#f59e0b');
+            document.getElementById('currentRungLabel').textContent = t.lunchRungLabel(brkMins);
+          } else {
+            phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
+            phaseDot.className = 'w-2 h-2 rounded-full bg-sky-400';
+            phaseLabel.textContent = isMod ? t.restorativeBreakPhase : t.breakPhase;
+            ring.setAttribute('stroke', '#38bdf8');
+            document.getElementById('currentRungLabel').textContent = t.breakRungLabel(brkMins);
+          }
+
+          if (isMod) {
+            guidanceBanner.className = curLunch
+              ? 'rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed border bg-amber-500/10 border-amber-500/30 text-amber-200'
+              : 'rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed border bg-sky-500/10 border-sky-500/30 text-sky-200';
+            guidanceTitle.textContent = curLunch ? `${t.guidanceLunchTitle} (${brkMins}m)` : t.guidanceBreakTitle;
+            guidanceBody.textContent = curLunch ? t.guidanceLunchBody : t.guidanceBreakBody;
+          } else {
+            guidanceBanner.classList.add('hidden');
+          }
+        } else if (store.phase === 'complete') {
           phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
           phaseDot.className = 'w-2 h-2 rounded-full bg-amber-400';
           phaseLabel.textContent = t.donePhase;
           ring.setAttribute('stroke', '#f59e0b');
           document.getElementById('currentRungLabel').textContent = t.donePhase;
+          guidanceBanner.classList.add('hidden');
         } else {
-          phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-          phaseDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-          phaseLabel.textContent = t.focusPhase;
-          ring.setAttribute('stroke', '#10b981');
-          document.getElementById('currentRungLabel').textContent = t.rungLabel(currentMin);
+          if (isMod && curModBlock) {
+            const pInfo = t.phases[curModBlock.phaseId];
+            phaseBadge.className = `inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border ${curModBlock.badgeCls}`;
+            phaseDot.className = `w-2 h-2 rounded-full ${curModBlock.dotCls}`;
+            phaseLabel.textContent = pInfo.short;
+            ring.setAttribute('stroke', curModBlock.color);
+            document.getElementById('currentRungLabel').textContent = t.blockLabel(currentMin);
+
+            guidanceBanner.className = 'rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed border bg-slate-950/75 border-slate-800 text-slate-300';
+            guidanceTitle.textContent = `${pInfo.name} — ${t.guidanceTaskTitle}`;
+            guidanceBody.textContent = pInfo.tasks;
+          } else {
+            phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+            phaseDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            phaseLabel.textContent = t.focusPhase;
+            ring.setAttribute('stroke', '#10b981');
+            document.getElementById('currentRungLabel').textContent = t.rungLabel(currentMin);
+            guidanceBanner.classList.add('hidden');
+          }
         }
 
-        document.getElementById('sessionCounter').textContent = t.sessionOf(state.currentIndex + 1, rungs.length);
+        document.getElementById('sessionCounter').textContent = isMod
+          ? t.blockOf(store.currentIndex + 1, rungs.length)
+          : t.sessionOf(store.currentIndex + 1, rungs.length);
 
         const nextHint = document.getElementById('nextRungHint');
-        if (state.phase === 'complete') {
+        if (store.phase === 'complete') {
           nextHint.textContent = t.allDoneHint;
-        } else if (state.currentIndex < rungs.length - 1) {
-          nextHint.textContent = t.nextRung(rungs[state.currentIndex + 1]);
+        } else if (store.currentIndex < rungs.length - 1) {
+          if (isMod) {
+            const brk = getBreakMinutesAfter(store.currentIndex);
+            nextHint.textContent = store.phase === 'break'
+              ? t.nextRung(rungs[store.currentIndex + 1])
+              : t.nextModHint(brk, rungs[store.currentIndex + 1], curLunch);
+          } else {
+            nextHint.textContent = t.nextRung(rungs[store.currentIndex + 1]);
+          }
         } else {
           nextHint.textContent = t.finalRung;
         }
 
-        document.getElementById('topicLabel').textContent = t.topicLabel;
-        document.getElementById('topicInput').placeholder = t.topicPlaceholder;
+        // Topic / Output Target Input
+        const topicInput = document.getElementById('topicInput');
+        const targetTag = document.getElementById('targetTag');
+        if (isMod && curModBlock) {
+          document.getElementById('topicLabel').textContent = t.topicLabelMod;
+          topicInput.placeholder = t.targetPlaceholders[curModBlock.phaseId];
+          topicInput.value = state.modified.targets[store.currentIndex] || '';
+          targetTag.textContent = t.targetTag(store.currentIndex + 1);
+          targetTag.classList.remove('hidden');
+        } else {
+          document.getElementById('topicLabel').textContent = t.topicLabelDro;
+          topicInput.placeholder = t.topicPlaceholderDro;
+          topicInput.value = state.dro.topic || '';
+          targetTag.classList.add('hidden');
+        }
+
         document.getElementById('scPlay').textContent = t.scPlay;
         document.getElementById('scReset').textContent = t.scReset;
         document.getElementById('scNext').textContent = t.scNext;
@@ -769,74 +2027,186 @@
         const playIcon = document.getElementById('playIcon');
         const pauseIcon = document.getElementById('pauseIcon');
         const startPauseText = document.getElementById('startPauseText');
-        if (state.running) {
+        const startBtn = document.getElementById('startPauseBtn');
+        startBtn.className = isMod
+          ? 'flex-1 h-14 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-base shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition active:scale-95'
+          : 'flex-1 h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-base shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-95';
+
+        if (isRunning) {
           playIcon.classList.add('hidden');
           pauseIcon.classList.remove('hidden');
           startPauseText.textContent = t.pause;
         } else {
           playIcon.classList.remove('hidden');
           pauseIcon.classList.add('hidden');
-          startPauseText.textContent = state.phase === 'complete'
+          startPauseText.textContent = store.phase === 'complete'
             ? t.restart
-            : (state.remainingSec < state.totalPhaseSec ? t.resume : t.start);
+            : (store.remainingSec < store.totalPhaseSec ? t.resume : t.start);
         }
 
-        // Right column stats
-        document.getElementById('overallProgressLabel').textContent = t.dailyProgress;
-        document.getElementById('etaHint').textContent = t.etaHint(rungs.length, totalLadderMin);
+        // Right Column Stats
+        const activeBreaksCount = isMod
+          ? modBlocks.filter((b) => b.breakKey && (state.modified.breaks[b.breakKey] || 0) > 0).length
+          : 0;
+        document.getElementById('overallProgressLabel').textContent = isMod ? t.dailyProgressMod : t.dailyProgressDro;
+        document.getElementById('etaHint').textContent = isMod
+          ? t.etaHintMod(rungs.length, totalLadderMin, activeBreaksCount)
+          : t.etaHintDro(rungs.length, totalLadderMin);
         document.getElementById('overallPct').textContent = `${pct}%`;
         document.getElementById('overallBar').style.width = `${pct}%`;
+        document.getElementById('overallBar').className = isMod
+          ? 'h-full rounded-full bg-gradient-to-r from-emerald-400 via-indigo-400 to-amber-400 transition-all duration-300'
+          : 'h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-300';
         document.getElementById('statStudied').textContent = formatDuration(completedMin);
         document.getElementById('statTarget').textContent = formatDuration(totalLadderMin);
         document.getElementById('statRemaining').textContent = formatDuration(remainingMin);
-        document.getElementById('statCompletedCount').textContent = `${state.completedIndices.length} / ${rungs.length}`;
+        document.getElementById('statCompletedCount').textContent = `${store.completedIndices.length} / ${rungs.length}`;
         document.getElementById('lblStudied').textContent = t.studied;
         document.getElementById('lblTarget').textContent = t.fullLadder;
         document.getElementById('lblRemaining').textContent = t.remaining;
         document.getElementById('lblCompletedCount').textContent = t.completed;
 
-        // Ladder Grid
-        document.getElementById('ladderHeading').textContent = t.ladderHeading(state.startMin, state.endMin);
-        document.getElementById('ladderSubheading').textContent = t.ladderSubheading;
-        document.getElementById('restartLadderBtn').textContent = t.restartLadder;
-        document.getElementById('formulaTitle').textContent = t.formulaTitle;
-        document.getElementById('formulaDesc').textContent = t.formulaDesc(
-          state.startMin, state.endMin, rungs.length, formatDuration(totalLadderMin)
-        );
+        // Ladder / Modified Blueprint Section
+        document.getElementById('ladderHeading').textContent = isMod
+          ? t.ladderHeadingMod(formatDuration(totalLadderMin))
+          : t.ladderHeadingDro(state.dro.startMin, state.dro.endMin);
+        document.getElementById('ladderSubheading').textContent = isMod
+          ? t.ladderSubheadingMod
+          : t.ladderSubheadingDro;
+        document.getElementById('restartLadderBtn').textContent = isMod ? t.restartProtocol : t.restartLadder;
+        document.getElementById('skipRampBtn').textContent = t.skipRampBtn;
+
+        const rampCount = state.modified.phases.ramp.length;
+        const canSkipRamp = isMod && rampCount > 0 && modBlocks.length > rampCount;
+        document.getElementById('skipRampBtn').classList.toggle('hidden', !canSkipRamp);
+
+        document.getElementById('formulaTitle').textContent = isMod ? t.formulaTitleMod : t.formulaTitleDro;
+        document.getElementById('formulaDesc').textContent = isMod
+          ? t.formulaDescMod
+          : t.formulaDescDro(state.dro.startMin, state.dro.endMin, rungs.length, formatDuration(totalLadderMin));
 
         const gridEl = document.getElementById('ladderGrid');
-        gridEl.innerHTML = '';
-        rungs.forEach((m, idx) => {
-          const isDone = state.completedIndices.includes(idx);
-          const isCur = idx === state.currentIndex && state.phase !== 'complete';
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.dataset.rungIdx = String(idx);
-          btn.className = isCur
-            ? 'py-2.5 px-2 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex flex-col items-center justify-center transition active:scale-95'
-            : isDone
-            ? 'py-2.5 px-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold text-sm flex flex-col items-center justify-center transition hover:bg-emerald-500/25'
-            : 'py-2.5 px-2 rounded-2xl bg-slate-800/70 border border-slate-700/80 text-slate-200 font-semibold text-sm flex flex-col items-center justify-center transition hover:border-slate-500 hover:bg-slate-800';
-          btn.innerHTML = `<span class="tabular-nums">${m}${state.lang === 'ar' ? ' د' : 'm'}</span><span class="text-[10px] opacity-75 mt-0.5">${isDone ? '✓' : `#${idx + 1}`}</span>`;
-          gridEl.appendChild(btn);
-        });
+        const modEl = document.getElementById('modifiedBlueprint');
+        gridEl.classList.toggle('hidden', isMod);
+        modEl.classList.toggle('hidden', !isMod);
 
-        // Settings modal labels
-        document.getElementById('settingsHeading').textContent = t.settingsHeading;
-        document.getElementById('settingsSubheading').textContent = t.settingsSubheading;
+        if (!isMod) {
+          gridEl.innerHTML = '';
+          rungs.forEach((m, idx) => {
+            const isDone = store.completedIndices.includes(idx);
+            const isCur = idx === store.currentIndex && store.phase !== 'complete';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.rungIdx = String(idx);
+            btn.className = isCur
+              ? 'py-2.5 px-2 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex flex-col items-center justify-center transition active:scale-95'
+              : isDone
+              ? 'py-2.5 px-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold text-sm flex flex-col items-center justify-center transition hover:bg-emerald-500/25'
+              : 'py-2.5 px-2 rounded-2xl bg-slate-800/70 border border-slate-700/80 text-slate-200 font-semibold text-sm flex flex-col items-center justify-center transition hover:border-slate-500 hover:bg-slate-800';
+            btn.innerHTML = `<span class="tabular-nums">${m}${state.lang === 'ar' ? ' د' : 'm'}</span><span class="text-[10px] opacity-75 mt-0.5">${isDone ? '✓' : `#${idx + 1}`}</span>`;
+            gridEl.appendChild(btn);
+          });
+        } else {
+          modEl.innerHTML = '';
+          MODIFIED_PHASE_META.forEach((phase) => {
+            const phaseBlocks = modBlocks.filter((b) => b.phaseId === phase.id);
+            if (!phaseBlocks.length) return;
+            const pText = t.phases[phase.id];
+            const phaseTotal = phaseBlocks.reduce((a, b) => a + b.duration, 0);
+            const card = document.createElement('div');
+            card.className = `rounded-2xl bg-slate-950/65 border ${phase.cardBorder} p-3.5 space-y-2.5`;
+
+            const header = document.createElement('div');
+            header.className = 'flex flex-wrap items-center justify-between gap-2';
+            header.innerHTML = `
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${phase.dotCls}"></span>
+                <span class="text-xs font-bold text-white">${pText.name}</span>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                <span class="font-bold text-slate-200 tabular-nums">${formatDuration(phaseTotal)}</span>
+                <span>•</span>
+                <span>${t.sessionsUnit(phaseBlocks.length)}</span>
+              </div>
+            `;
+            card.appendChild(header);
+
+            const taskP = document.createElement('p');
+            taskP.className = 'text-[11px] text-slate-400';
+            taskP.textContent = pText.tasks;
+            card.appendChild(taskP);
+
+            const row = document.createElement('div');
+            row.className = phaseBlocks.length >= 4
+              ? 'grid grid-cols-2 sm:grid-cols-4 gap-2'
+              : 'grid grid-cols-3 gap-2';
+            phaseBlocks.forEach((blk) => {
+              const idx = blk.index;
+              const isDone = store.completedIndices.includes(idx);
+              const isCur = idx === store.currentIndex && store.phase !== 'complete';
+              const hasTarget = Boolean((state.modified.targets[idx] || '').trim());
+              const brkAfter = getBreakMinutesAfter(idx);
+              const isLunch = blk.breakKey === 'lunch';
+
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.dataset.rungIdx = String(idx);
+              btn.className = isCur
+                ? 'py-2.5 px-2.5 rounded-xl bg-indigo-500 text-white font-extrabold text-xs shadow-lg shadow-indigo-500/25 flex flex-col items-center justify-center transition active:scale-95 ring-2 ring-white/30'
+                : isDone
+                ? 'py-2.5 px-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex flex-col items-center justify-center transition hover:bg-emerald-500/25'
+                : 'py-2.5 px-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-200 font-semibold text-xs flex flex-col items-center justify-center transition hover:border-slate-500 hover:bg-slate-800';
+
+              const brkTag = brkAfter > 0
+                ? (isLunch
+                  ? (state.lang === 'ar' ? `+${brkAfter}د غداء` : `+${brkAfter}m lunch`)
+                  : (state.lang === 'ar' ? `+${brkAfter}د راحة` : `+${brkAfter}m brk`))
+                : (state.lang === 'ar' ? 'نهاية' : 'finish');
+
+              btn.innerHTML = `
+                <div class="flex items-center gap-1">
+                  <span class="text-sm tabular-nums">${blk.duration}${state.lang === 'ar' ? ' د' : 'm'}</span>
+                  ${hasTarget ? '<span title="Target set" class="text-[10px]">🎯</span>' : ''}
+                </div>
+                <span class="text-[10px] opacity-80 mt-0.5">${isDone ? '✓ ' : `#${idx + 1} • `}${brkTag}</span>
+              `;
+              row.appendChild(btn);
+            });
+            card.appendChild(row);
+            modEl.appendChild(card);
+          });
+        }
+
+        // Settings Modal Labels
+        document.getElementById('settingsHeading').textContent = isMod ? t.settingsHeadingMod : t.settingsHeadingDro;
+        document.getElementById('settingsSubheading').textContent = isMod ? t.settingsSubheadingMod : t.settingsSubheadingDro;
+        document.getElementById('modSettingsNote').textContent = t.modSettingsNote;
+        document.getElementById('modPhasesEditorTitle').textContent = t.modPhasesEditorTitle;
+        document.getElementById('modBreaksTitle').textContent = t.modBreaksTitle;
         document.getElementById('presetsLabel').textContent = t.presetsLabel;
         document.getElementById('lblStartMin').textContent = t.startMin;
         document.getElementById('lblEndMin').textContent = t.endMin;
         document.getElementById('lblStepMin').textContent = t.stepMin;
         document.getElementById('lblBreakMin').textContent = t.breakMin;
+        document.getElementById('lblModRampBrk').textContent = t.modRampBrk;
+        document.getElementById('lblModPostRampBrk').textContent = t.modPostRampBrk;
+        document.getElementById('lblModMorningBrk').textContent = t.modMorningBrk;
+        document.getElementById('lblModLunchBrk').textContent = t.modLunchBrk;
+        document.getElementById('lblModAfternoonBrk').textContent = t.modAfternoonBrk;
+        document.getElementById('lblModTaperBrk').textContent = t.modTaperBrk;
+        document.getElementById('resetModDefaultsBtn').textContent = t.restoreModDefaults;
         document.getElementById('lblAutoBreak').textContent = t.autoBreak;
         document.getElementById('lblAutoNext').textContent = t.autoNext;
-        document.getElementById('applySettingsBtn').textContent = t.applySettings;
-        updateSettingsPreview();
+        document.getElementById('applySettingsBtn').textContent = isMod ? t.applySettingsMod : t.applySettingsDro;
+        updatePopupBtnStyle();
+        syncPopupWindow();
+        document.getElementById('applySettingsBtn').className = isMod
+          ? 'w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm transition active:scale-95'
+          : 'w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition active:scale-95';
       }
 
       function toggleStartPause() {
-        if (state.running) {
+        if (isRunning) {
           stopInterval();
           saveState();
           render();
@@ -847,23 +2217,29 @@
 
       function resetCurrentSession() {
         stopInterval();
+        const store = activeStore();
         const rungs = getRungs();
-        if (state.phase === 'break') {
-          state.remainingSec = state.breakMin * 60;
-          state.totalPhaseSec = state.breakMin * 60;
+        if (store.phase === 'break') {
+          const brk = getBreakMinutesAfter(store.currentIndex);
+          store.remainingSec = brk * 60;
+          store.totalPhaseSec = Math.max(1, brk * 60);
         } else {
-          state.phase = 'study';
-          state.remainingSec = rungs[state.currentIndex] * 60;
-          state.totalPhaseSec = state.remainingSec;
+          store.phase = 'study';
+          store.remainingSec = rungs[store.currentIndex] * 60;
+          store.totalPhaseSec = store.remainingSec;
         }
         saveState();
         render();
       }
 
+      // Event Listeners
+      document.getElementById('modeDroBtn').addEventListener('click', () => switchMode('dro'));
+      document.getElementById('modeModBtn').addEventListener('click', () => switchMode('modified'));
+
       document.getElementById('startPauseBtn').addEventListener('click', toggleStartPause);
       document.getElementById('resetSessionBtn').addEventListener('click', resetCurrentSession);
       document.getElementById('skipBtn').addEventListener('click', () => {
-        if (state.phase === 'complete') restartLadder();
+        if (activeStore().phase === 'complete') restartLadder();
         else handlePhaseComplete();
       });
 
@@ -873,34 +2249,65 @@
         render();
       });
 
+      document.getElementById('popupBtn').addEventListener('click', togglePopupTimer);
+
       document.getElementById('speedBtn').addEventListener('click', () => {
-        const wasRunning = state.running;
+        const wasRunning = isRunning;
+        if (wasRunning) stopInterval();
         state.demoSpeed = !state.demoSpeed;
         saveState();
         if (wasRunning) startInterval();
         else render();
       });
 
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncRunningClock();
+      });
+      window.addEventListener('focus', () => {
+        syncRunningClock();
+      });
+
       document.getElementById('langBtn').addEventListener('click', () => {
         state.lang = state.lang === 'en' ? 'ar' : 'en';
         saveState();
         render();
+        if (!settingsModal.classList.contains('hidden') && state.mode === 'modified') {
+          renderModPhasesEditor();
+        }
       });
 
       document.getElementById('topicInput').addEventListener('input', (e) => {
-        state.topic = e.target.value;
+        if (state.mode === 'modified') {
+          state.modified.targets[state.modified.currentIndex] = e.target.value;
+        } else {
+          state.dro.topic = e.target.value;
+        }
         saveState();
+        syncPopupWindow();
       });
 
       document.getElementById('restartLadderBtn').addEventListener('click', restartLadder);
+      document.getElementById('skipRampBtn').addEventListener('click', () => {
+        const rampLen = state.modified.phases.ramp.length;
+        const blocks = getModifiedBlocks();
+        if (rampLen > 0 && blocks.length > rampLen) {
+          jumpToRung(rampLen, I18N[state.lang].skippedRampToast(blocks[rampLen].duration));
+        }
+      });
 
       document.getElementById('ladderGrid').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-rung-idx]');
         if (btn) jumpToRung(parseInt(btn.dataset.rungIdx, 10));
       });
+      document.getElementById('modifiedBlueprint').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-rung-idx]');
+        if (btn) jumpToRung(parseInt(btn.dataset.rungIdx, 10));
+      });
 
+      // Settings Modal
       const settingsModal = document.getElementById('settingsModal');
       document.getElementById('settingsToggleBtn').addEventListener('click', () => {
+        populateSettingsInputs();
         settingsModal.classList.remove('hidden');
       });
       document.getElementById('closeSettingsBtn').addEventListener('click', () => {
@@ -908,6 +2315,46 @@
       });
       settingsModal.addEventListener('click', (e) => {
         if (e.target === settingsModal) settingsModal.classList.add('hidden');
+      });
+
+      // Modified Phase Editor Interactions (+ / - / duration input)
+      document.getElementById('modPhasesEditor').addEventListener('click', (e) => {
+        const incBtn = e.target.closest('button[data-phase-inc]');
+        const decBtn = e.target.closest('button[data-phase-dec]');
+        if (incBtn) {
+          const pid = incBtn.dataset.phaseInc;
+          const arr = draftModPhases[pid];
+          if (arr.length < MAX_PHASE_SESSIONS) {
+            arr.push(nextDefaultDuration(pid, arr));
+            renderModPhasesEditor();
+          }
+        } else if (decBtn) {
+          const pid = decBtn.dataset.phaseDec;
+          const arr = draftModPhases[pid];
+          if (arr.length > 0) {
+            arr.pop();
+            renderModPhasesEditor();
+          }
+        }
+      });
+
+      document.getElementById('modPhasesEditor').addEventListener('input', (e) => {
+        const inp = e.target.closest('input.mod-session-input');
+        if (!inp) return;
+        const pid = inp.dataset.phaseId;
+        const sIdx = parseInt(inp.dataset.sessionIdx, 10);
+        const val = parseInt(inp.value, 10);
+        if (!Number.isNaN(val) && val > 0) {
+          draftModPhases[pid][sIdx] = Math.min(180, val);
+          // Update phase header subtotal smoothly without rebuilding focus
+          const card = inp.closest('div.rounded-2xl');
+          if (card) {
+            const sum = draftModPhases[pid].reduce((a, b) => a + b, 0);
+            const sumSpan = card.querySelector('span.tabular-nums');
+            if (sumSpan) sumSpan.textContent = `(${formatDuration(sum)})`;
+          }
+          updateSettingsPreview();
+        }
       });
 
       document.querySelectorAll('.preset-btn').forEach((btn) => {
@@ -933,11 +2380,80 @@
         });
       });
 
-      ['inputStartMin', 'inputEndMin', 'inputStepMin', 'inputBreakMin'].forEach((id) => {
+      document.getElementById('resetModDefaultsBtn').addEventListener('click', () => {
+        draftModPhases = cloneDefaultPhases();
+        document.getElementById('inputModRampBrk').value = DEFAULT_MOD_BREAKS.ramp;
+        document.getElementById('inputModPostRampBrk').value = DEFAULT_MOD_BREAKS.postRamp;
+        document.getElementById('inputModMorningBrk').value = DEFAULT_MOD_BREAKS.morning;
+        document.getElementById('inputModLunchBrk').value = DEFAULT_MOD_BREAKS.lunch;
+        document.getElementById('inputModAfternoonBrk').value = DEFAULT_MOD_BREAKS.afternoon;
+        document.getElementById('inputModTaperBrk').value = DEFAULT_MOD_BREAKS.taper;
+        renderModPhasesEditor();
+      });
+
+      [
+        'inputStartMin', 'inputEndMin', 'inputStepMin', 'inputBreakMin',
+        'inputModRampBrk', 'inputModPostRampBrk', 'inputModMorningBrk',
+        'inputModLunchBrk', 'inputModAfternoonBrk', 'inputModTaperBrk'
+      ].forEach((id) => {
         document.getElementById(id).addEventListener('input', updateSettingsPreview);
       });
 
       document.getElementById('applySettingsBtn').addEventListener('click', () => {
+        if (state.mode === 'modified') {
+          // Read latest values from DOM inputs
+          const nextPhases = { ramp: [], morning: [], afternoon: [], taper: [] };
+          MODIFIED_PHASE_META.forEach((meta) => {
+            nextPhases[meta.id] = (draftModPhases[meta.id] || []).map((v) =>
+              Math.max(1, Math.min(180, parseInt(v, 10) || 15))
+            );
+          });
+          document.querySelectorAll('#modPhasesEditor input.mod-session-input').forEach((inp) => {
+            const pid = inp.dataset.phaseId;
+            const sIdx = parseInt(inp.dataset.sessionIdx, 10);
+            nextPhases[pid][sIdx] = Math.max(1, Math.min(180, parseInt(inp.value, 10) || 15));
+          });
+
+          const newBlocks = buildModifiedBlocksFromPhases(nextPhases);
+          if (newBlocks.length === 0) {
+            showToast(I18N[state.lang].emptyModToast);
+            return;
+          }
+
+          const prevSignature = JSON.stringify(state.modified.phases);
+          const nextSignature = JSON.stringify(nextPhases);
+          const structureChanged = prevSignature !== nextSignature;
+
+          state.modified.phases = nextPhases;
+          state.modified.breaks = {
+            ramp: Math.max(0, Math.min(15, parseInt(document.getElementById('inputModRampBrk').value, 10) || 0)),
+            postRamp: Math.max(0, Math.min(30, parseInt(document.getElementById('inputModPostRampBrk').value, 10) || 0)),
+            morning: Math.max(0, Math.min(30, parseInt(document.getElementById('inputModMorningBrk').value, 10) || 0)),
+            lunch: Math.max(0, Math.min(90, parseInt(document.getElementById('inputModLunchBrk').value, 10) || 0)),
+            afternoon: Math.max(0, Math.min(30, parseInt(document.getElementById('inputModAfternoonBrk').value, 10) || 0)),
+            taper: Math.max(0, Math.min(30, parseInt(document.getElementById('inputModTaperBrk').value, 10) || 0))
+          };
+          state.modified.autoBreak = document.getElementById('inputAutoBreak').checked;
+          state.modified.autoNext = document.getElementById('inputAutoNext').checked;
+
+          if (structureChanged) {
+            restartLadder();
+            settingsModal.classList.add('hidden');
+            showToast(I18N[state.lang].modScheduleUpdatedToast);
+          } else {
+            if (state.modified.phase === 'break' && !isRunning) {
+              const brk = getBreakMinutesAfter(state.modified.currentIndex);
+              state.modified.remainingSec = brk * 60;
+              state.modified.totalPhaseSec = Math.max(1, brk * 60);
+            }
+            saveState();
+            render();
+            settingsModal.classList.add('hidden');
+            showToast(I18N[state.lang].settingsSavedToast);
+          }
+          return;
+        }
+
         const s = Math.max(1, Math.min(60, parseInt(document.getElementById('inputStartMin').value, 10) || 8));
         const e = Math.max(1, Math.min(120, parseInt(document.getElementById('inputEndMin').value, 10) || 30));
         const step = Math.max(1, Math.min(15, parseInt(document.getElementById('inputStepMin').value, 10) || 1));
@@ -946,18 +2462,18 @@
           showToast(I18N[state.lang].invalidSettingsToast);
           return;
         }
-        state.startMin = s;
-        state.endMin = e;
-        state.stepMin = step;
-        state.breakMin = brk;
-        state.autoBreak = document.getElementById('inputAutoBreak').checked;
-        state.autoNext = document.getElementById('inputAutoNext').checked;
+        state.dro.startMin = s;
+        state.dro.endMin = e;
+        state.dro.stepMin = step;
+        state.dro.breakMin = brk;
+        state.dro.autoBreak = document.getElementById('inputAutoBreak').checked;
+        state.dro.autoNext = document.getElementById('inputAutoNext').checked;
         restartLadder();
         settingsModal.classList.add('hidden');
         showToast(I18N[state.lang].settingsSavedToast);
       });
 
-      // Desktop Keyboard Shortcuts
+      // Keyboard Shortcuts
       document.addEventListener('keydown', (e) => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
         if (!settingsModal.classList.contains('hidden')) {
@@ -970,7 +2486,7 @@
         } else if (e.key === 'r' || e.key === 'R') {
           resetCurrentSession();
         } else if (e.key === 'n' || e.key === 'N') {
-          if (state.phase === 'complete') restartLadder();
+          if (activeStore().phase === 'complete') restartLadder();
           else handlePhaseComplete();
         } else if (e.key === 'm' || e.key === 'M') {
           state.soundEnabled = !state.soundEnabled;
@@ -981,13 +2497,6 @@
 
       // Init
       loadState();
-      document.getElementById('topicInput').value = state.topic || '';
-      document.getElementById('inputStartMin').value = state.startMin;
-      document.getElementById('inputEndMin').value = state.endMin;
-      document.getElementById('inputStepMin').value = state.stepMin;
-      document.getElementById('inputBreakMin').value = state.breakMin;
-      document.getElementById('inputAutoBreak').checked = state.autoBreak;
-      document.getElementById('inputAutoNext').checked = state.autoNext;
       render();
     })();
   </script>
